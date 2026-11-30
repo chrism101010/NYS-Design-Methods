@@ -748,13 +748,9 @@
           <p class="text-[11px] text-gray-500">Formatted 2-up on US Letter with dashed cut guides.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="openStandalonePrintTab()" class="px-3.5 py-2 rounded-full text-xs font-bold bg-gray-900 text-white hover:bg-gray-800 transition flex items-center gap-1.5 shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-            <span>Open Print Tab / Save PDF</span>
-          </button>
-          <button onclick="triggerNativePrint()" class="px-3.5 py-2 rounded-full text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition flex items-center gap-1.5 shadow-sm">
+          <button onclick="openStandalonePrintTab()" class="px-4 py-2 rounded-full text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition flex items-center gap-1.5 shadow-sm">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-            <span>Print Now</span>
+            <span>Print</span>
           </button>
           <button onclick="closePrintPreviewModal()" aria-label="Close Print Preview" class="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -1654,6 +1650,7 @@
 
     let carouselAnimFrame = null;
     let audioCtx = null;
+    let lastTearCrinkleTime = 0;
 
     function playSound(type) {
       try {
@@ -1667,43 +1664,144 @@
         }
 
         const now = audioCtx.currentTime;
-        if (type === "rip") {
-          const bufferSize = Math.floor(audioCtx.sampleRate * 0.42);
+        if (type === "crinkle-step") {
+          // Subtle micro-crinkle while manually pulling the tear strip
+          const dur = 0.045;
+          const bufferSize = Math.floor(audioCtx.sampleRate * dur);
           const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
           const data = buffer.getChannelData(0);
           for (let i = 0; i < bufferSize; i++) {
             const env = Math.sin((i / bufferSize) * Math.PI);
-            data[i] = (Math.random() * 2 - 1) * env * 0.55;
+            const snap = Math.random() > 0.72 ? 1.0 : 0.15;
+            data[i] = (Math.random() * 2 - 1) * env * snap;
           }
-          const noise = audioCtx.createBufferSource();
-          noise.buffer = buffer;
+          const src = audioCtx.createBufferSource();
+          src.buffer = buffer;
 
-          const filter = audioCtx.createBiquadFilter();
-          filter.type = "bandpass";
-          filter.frequency.setValueAtTime(1400, now);
-          filter.frequency.exponentialRampToValueAtTime(4200, now + 0.35);
-          filter.Q.value = 1.6;
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.setValueAtTime(2400 + Math.random() * 1400, now);
 
           const gain = audioCtx.createGain();
-          gain.gain.setValueAtTime(0.28, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.42);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
-          noise.connect(filter);
-          filter.connect(gain);
+          src.connect(hp);
+          hp.connect(gain);
           gain.connect(audioCtx.destination);
-          noise.start(now);
+          src.start(now);
+        } else if (type === "rip") {
+          // Realistic 3-stage physical card-pack opening:
+          // Stage 1: Initial foil crinkle & grip (0.00s - 0.13s)
+          // Stage 2: Crisp serrated foil tear across the top seal (0.11s - 0.44s)
+          // Stage 3: Smooth cardstock deck slide & air pop as cards emerge (0.34s - 0.62s)
+          const totalDur = 0.64;
+          const sr = audioCtx.sampleRate;
 
-          const osc = audioCtx.createOscillator();
-          const oscGain = audioCtx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(320, now + 0.14);
-          osc.frequency.exponentialRampToValueAtTime(760, now + 0.46);
-          oscGain.gain.setValueAtTime(0.14, now + 0.14);
-          oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
-          osc.connect(oscGain);
-          oscGain.connect(audioCtx.destination);
-          osc.start(now + 0.14);
-          osc.stop(now + 0.48);
+          // --- Layer A: High-frequency metallic foil crinkle & micro-snaps ---
+          const foilLen = Math.floor(sr * 0.48);
+          const foilBuf = audioCtx.createBuffer(1, foilLen, sr);
+          const foilData = foilBuf.getChannelData(0);
+          let holdVal = 0;
+          for (let i = 0; i < foilLen; i++) {
+            const t = i / sr;
+            // Irregular crinkle impulses characteristic of Mylar/foil wrappers
+            if (Math.random() < 0.24) {
+              holdVal = (Math.random() * 2 - 1);
+            } else {
+              holdVal *= 0.62;
+            }
+            // Envelope: initial squeeze crinkle, brief catch, then full tear burst
+            let env = 0;
+            if (t < 0.11) {
+              env = Math.sin((t / 0.11) * Math.PI) * 0.55;
+            } else if (t < 0.46) {
+              const tearProgress = (t - 0.11) / 0.35;
+              // Rapid perforation clicks along the serrated tear line
+              const serration = 0.72 + 0.28 * Math.sin(tearProgress * Math.PI * 26);
+              env = Math.sin(tearProgress * Math.PI) * serration;
+            }
+            foilData[i] = holdVal * env;
+          }
+
+          const foilSrc = audioCtx.createBufferSource();
+          foilSrc.buffer = foilBuf;
+
+          const foilFilter = audioCtx.createBiquadFilter();
+          foilFilter.type = "bandpass";
+          foilFilter.frequency.setValueAtTime(3200, now);
+          foilFilter.frequency.linearRampToValueAtTime(5200, now + 0.28);
+          foilFilter.frequency.exponentialRampToValueAtTime(2800, now + 0.48);
+          foilFilter.Q.value = 1.35;
+
+          const foilHighShelf = audioCtx.createBiquadFilter();
+          foilHighShelf.type = "highshelf";
+          foilHighShelf.frequency.value = 4500;
+          foilHighShelf.gain.value = 7;
+
+          const foilGain = audioCtx.createGain();
+          foilGain.gain.setValueAtTime(0.45, now);
+          foilGain.gain.setValueAtTime(0.52, now + 0.12);
+          foilGain.gain.exponentialRampToValueAtTime(0.008, now + 0.48);
+
+          foilSrc.connect(foilFilter);
+          foilFilter.connect(foilHighShelf);
+          foilHighShelf.connect(foilGain);
+          foilGain.connect(audioCtx.destination);
+          foilSrc.start(now);
+
+          // --- Layer B: Mid-range tearing paper/polymer body ---
+          const tearLen = Math.floor(sr * 0.34);
+          const tearBuf = audioCtx.createBuffer(1, tearLen, sr);
+          const tearData = tearBuf.getChannelData(0);
+          for (let i = 0; i < tearLen; i++) {
+            const p = i / tearLen;
+            const ripPulse = 0.65 + 0.35 * Math.cos(p * Math.PI * 18);
+            tearData[i] = (Math.random() * 2 - 1) * Math.sin(p * Math.PI) * ripPulse;
+          }
+          const tearSrc = audioCtx.createBufferSource();
+          tearSrc.buffer = tearBuf;
+
+          const tearBp = audioCtx.createBiquadFilter();
+          tearBp.type = "bandpass";
+          tearBp.frequency.setValueAtTime(1450, now + 0.11);
+          tearBp.frequency.exponentialRampToValueAtTime(2400, now + 0.42);
+          tearBp.Q.value = 2.1;
+
+          const tearGain = audioCtx.createGain();
+          tearGain.gain.setValueAtTime(0.32, now + 0.11);
+          tearGain.gain.exponentialRampToValueAtTime(0.005, now + 0.45);
+
+          tearSrc.connect(tearBp);
+          tearBp.connect(tearGain);
+          tearGain.connect(audioCtx.destination);
+          tearSrc.start(now + 0.11);
+
+          // --- Layer C: Matte cardstock slide & air release as cards fan out ---
+          const slideLen = Math.floor(sr * 0.28);
+          const slideBuf = audioCtx.createBuffer(1, slideLen, sr);
+          const slideData = slideBuf.getChannelData(0);
+          for (let i = 0; i < slideLen; i++) {
+            const p = i / slideLen;
+            slideData[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin(p * Math.PI), 1.4);
+          }
+          const slideSrc = audioCtx.createBufferSource();
+          slideSrc.buffer = slideBuf;
+
+          const slideLp = audioCtx.createBiquadFilter();
+          slideLp.type = "bandpass";
+          slideLp.frequency.setValueAtTime(750, now + 0.33);
+          slideLp.frequency.exponentialRampToValueAtTime(1350, now + 0.58);
+          slideLp.Q.value = 1.8;
+
+          const slideGain = audioCtx.createGain();
+          slideGain.gain.setValueAtTime(0.24, now + 0.33);
+          slideGain.gain.exponentialRampToValueAtTime(0.004, now + totalDur);
+
+          slideSrc.connect(slideLp);
+          slideLp.connect(slideGain);
+          slideGain.connect(audioCtx.destination);
+          slideSrc.start(now + 0.33);
         } else if (type === "tick") {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
@@ -1999,6 +2097,12 @@
         if (cap) {
           cap.style.transformOrigin = dir === 1 ? "right bottom" : "left bottom";
           cap.style.transform = `translate(${dir * progress * 14}px, ${-progress * 16}px) rotate(${dir * progress * 7}deg)`;
+        }
+
+        const nowMs = performance.now();
+        if (progress > 0.08 && nowMs - lastTearCrinkleTime > 55) {
+          lastTearCrinkleTime = nowMs;
+          playSound("crinkle-step");
         }
 
         if (progress >= 0.85) {
