@@ -268,7 +268,7 @@
     .carousel-scene {
       perspective: 1450px;
       width: 100%;
-      height: 390px;
+      height: 425px;
       position: relative;
       display: flex;
       align-items: center;
@@ -279,7 +279,7 @@
 
     @media (min-width: 640px) {
       .carousel-scene {
-        height: 430px;
+        height: 478px;
       }
     }
 
@@ -552,9 +552,9 @@
     </section>
 
     <!-- STAGE 2: 3D CIRCULAR CAROUSEL REVEAL -->
-    <section id="stage-carousel" class="hidden flex-1 flex-col items-center justify-between px-3 sm:px-6 pt-3 pb-4 animate-deal-in">
+    <section id="stage-carousel" class="hidden flex-1 flex-col items-center justify-center gap-3 sm:gap-4 px-3 sm:px-6 py-3 sm:py-5 animate-deal-in">
       <!-- Top Phase Switcher & Back Bar -->
-      <div class="relative z-30 w-full max-w-5xl flex flex-wrap items-center justify-between gap-2 mb-1">
+      <div class="relative z-30 w-full max-w-5xl flex flex-wrap items-center justify-between gap-2">
         <button onclick="resetToPackStage()" class="px-3.5 py-2 rounded-full bg-white shadow-sm border border-gray-200 text-xs sm:text-sm font-semibold text-gray-700 hover:bg-gray-50 transition flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
           <span>Packs</span>
@@ -569,12 +569,12 @@
       </div>
 
       <!-- 3D Cylindrical Ring -->
-      <div id="carousel-scene" class="carousel-scene my-auto">
+      <div id="carousel-scene" class="carousel-scene">
         <div id="carousel-ring" class="carousel-ring"></div>
       </div>
 
       <!-- Carousel Controls -->
-      <div class="relative z-30 w-full max-w-lg flex flex-col items-center gap-2 mt-1">
+      <div class="relative z-30 w-full max-w-lg flex flex-col items-center gap-2">
         <div class="flex items-center justify-center gap-2.5 sm:gap-3">
           <button onclick="rotateCarouselBy(-1)" aria-label="Previous Card" class="p-3 rounded-full bg-white shadow-md border border-gray-200 text-gray-700 hover:bg-gray-50 active:scale-95 transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
