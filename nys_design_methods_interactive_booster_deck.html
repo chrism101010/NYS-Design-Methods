@@ -1,0 +1,3075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>New York State Design Methods — Interactive Booster Deck</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-studio: #F3F4F6;
+      --card-surface: #FFFFFF;
+      --ink-primary: #111827;
+      --ink-secondary: #374151;
+      --ink-muted: #6B7280;
+      --strategize: #2E7BBF;
+      --research: #EC6434;
+      --define: #009A6E;
+      --create: #A855C7;
+      --validate: #3B3B82;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-studio);
+      background-image:
+        radial-gradient(rgba(17, 24, 39, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, #F8F9FB 0%, #EEF0F4 100%);
+      background-size: 20px 20px, 100% 100%;
+      color: var(--ink-primary);
+      overflow-x: hidden;
+      min-height: 100vh;
+      min-height: 100dvh;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* ============================================================
+       FOIL BOOSTER PACK STYLING & GRAB-SWIPE STAGE
+       ============================================================ */
+    #packs-stage-container {
+      touch-action: pan-y;
+      cursor: grab;
+    }
+    #packs-stage-container:active {
+      cursor: grabbing;
+    }
+
+    .foil-pack-wrapper {
+      position: absolute;
+      width: 266px;
+      height: 410px;
+      border-radius: 16px;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+    }
+
+    .foil-pack-wrapper.is-dragging {
+      transition: none !important;
+    }
+
+    @media (min-width: 640px) {
+      .foil-pack-wrapper {
+        width: 292px;
+        height: 448px;
+      }
+    }
+
+    .foil-pack {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      background: #FFFFFF;
+      box-shadow:
+        0 24px 48px -12px rgba(15, 23, 42, 0.22),
+        0 8px 20px -6px rgba(15, 23, 42, 0.12),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Top & Bottom Metallic Foil Crimped Seals */
+    .foil-crimp-top,
+    .foil-crimp-bottom {
+      height: 22px;
+      width: 100%;
+      position: relative;
+      z-index: 20;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.6) 0px,
+          rgba(255, 255, 255, 0.6) 2px,
+          rgba(15, 23, 42, 0.14) 2px,
+          rgba(15, 23, 42, 0.14) 4px
+        ),
+        linear-gradient(180deg, rgba(255,255,255,0.7) 0%, rgba(203,213,225,0.45) 50%, rgba(148,163,184,0.6) 100%);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    }
+
+    .foil-crimp-bottom {
+      border-bottom: none;
+      border-top: 1px solid rgba(15, 23, 42, 0.12);
+    }
+
+    /* Interactive Pull-Tab Tear Strip */
+    .pack-top-cap {
+      position: relative;
+      z-index: 26;
+      transform-origin: right bottom;
+      will-change: transform, opacity;
+    }
+
+    .tear-strip-zone {
+      position: relative;
+      height: 32px;
+      width: 100%;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      background: linear-gradient(180deg, rgba(241, 245, 249, 0.96), rgba(255, 255, 255, 0.98));
+      border-bottom: 2px dashed rgba(100, 116, 139, 0.5);
+      cursor: ew-resize;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    .tear-slit-glow {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(255,255,255,0.95), rgba(254,240,138,0.85), rgba(255,255,255,1));
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.95);
+    }
+
+    .tear-pull-handle {
+      position: relative;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+      will-change: transform;
+    }
+
+    /* Holographic & Glossy Foil Reflection Overlay */
+    .foil-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      background:
+        linear-gradient(
+          115deg,
+          transparent 20%,
+          rgba(255, 255, 255, 0.55) 38%,
+          rgba(186, 230, 253, 0.22) 45%,
+          rgba(245, 208, 254, 0.22) 52%,
+          rgba(255, 255, 255, 0.6) 60%,
+          transparent 78%
+        );
+      background-size: 220% 220%;
+      background-position: var(--sheen-x, 50%) var(--sheen-y, 50%);
+      mix-blend-mode: overlay;
+      transition: background-position 0.12s ease-out;
+    }
+
+    .foil-edge-highlight {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      pointer-events: none;
+      z-index: 18;
+      box-shadow:
+        inset 3px 0 6px rgba(255, 255, 255, 0.85),
+        inset -3px 0 6px rgba(15, 23, 42, 0.12),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.7);
+    }
+
+    /* Pack Ripping Animations (Confetti-Free Foil Peel + Card Fan Reveal) */
+    @keyframes packSwellShake {
+      0%   { transform: scale(1) rotate(0deg); }
+      20%  { transform: scale(1.06, 0.97) rotate(-2.2deg); }
+      45%  { transform: scale(0.98, 1.07) rotate(2.4deg); }
+      70%  { transform: scale(1.09, 1.04) rotate(-1.6deg); }
+      100% { transform: scale(1.11) rotate(0deg); }
+    }
+
+    @keyframes topCapLaunch {
+      0%   { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      25%  { transform: translate(18px, -16px) rotate(6deg) scale(1.03); opacity: 1; }
+      100% { transform: translate(195px, -210px) rotate(36deg) scale(0.92); opacity: 0; }
+    }
+
+    @keyframes bottomWrapperPeel {
+      0%   { transform: translateY(0) scale(1); opacity: 1; }
+      30%  { transform: translateY(14px) scale(1.05, 0.95); opacity: 1; }
+      100% { transform: translateY(290px) scale(0.94); opacity: 0; }
+    }
+
+    @keyframes innerCardsEmerge {
+      0%   { transform: translateY(42px) scale(0.84); opacity: 0; filter: brightness(1.25); }
+      45%  { transform: translateY(-22px) scale(1.04); opacity: 1; filter: brightness(1.06); }
+      100% { transform: translateY(-54px) scale(1.1); opacity: 1; filter: brightness(1); }
+    }
+
+    @keyframes fanCardLeft {
+      0%   { transform: translate(0, 20px) rotate(0deg) scale(0.85); opacity: 0; }
+      100% { transform: translate(-44px, -18px) rotate(-14deg) scale(0.96); opacity: 1; }
+    }
+
+    @keyframes fanCardRight {
+      0%   { transform: translate(0, 20px) rotate(0deg) scale(0.85); opacity: 0; }
+      100% { transform: translate(44px, -18px) rotate(14deg) scale(0.96); opacity: 1; }
+    }
+
+    .pack-ripping {
+      animation: packSwellShake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+    }
+
+    .pack-ripping .pack-top-cap {
+      animation: topCapLaunch 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards !important;
+    }
+
+    .pack-peeling .pack-body-shell {
+      animation: bottomWrapperPeel 0.54s cubic-bezier(0.32, 0, 0.67, 0) forwards;
+    }
+
+    .pack-peeling .pack-inner-deck {
+      animation: innerCardsEmerge 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .pack-peeling .pack-fan-left {
+      animation: fanCardLeft 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+    }
+
+    .pack-peeling .pack-fan-right {
+      animation: fanCardRight 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+    }
+
+    /* ============================================================
+       3D CIRCULAR CAROUSEL (UNIFORM VALIDATE-STYLE SPACING)
+       ============================================================ */
+    .carousel-scene {
+      perspective: 1450px;
+      width: 100%;
+      height: 390px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      overflow: visible;
+    }
+
+    @media (min-width: 640px) {
+      .carousel-scene {
+        height: 430px;
+      }
+    }
+
+    .carousel-ring {
+      position: relative;
+      width: 232px;
+      height: 332px;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    @media (min-width: 640px) {
+      .carousel-ring {
+        width: 256px;
+        height: 366px;
+      }
+    }
+
+    .carousel-card-slot {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      background: #FFFFFF;
+      opacity: 1;
+      box-shadow:
+        0 18px 34px -10px rgba(15, 23, 42, 0.18),
+        0 4px 10px -2px rgba(15, 23, 42, 0.09),
+        0 0 0 1px rgba(15, 23, 42, 0.08);
+      backface-visibility: hidden;
+      transition: box-shadow 0.25s ease, filter 0.2s ease;
+      cursor: grab;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .carousel-card-slot:active {
+      cursor: grabbing;
+    }
+
+    .carousel-card-slot.is-front {
+      box-shadow:
+        0 24px 48px -12px rgba(15, 23, 42, 0.26),
+        0 0 0 2.5px var(--active-phase-color, #2E7BBF);
+    }
+
+    .carousel-card-slot.is-lifting {
+      filter: brightness(0.92);
+      transform-origin: center bottom;
+    }
+
+    /* Floating Drag-to-Hand Ghost Card */
+    .drag-ghost-card {
+      position: fixed;
+      z-index: 75;
+      pointer-events: none;
+      width: 205px;
+      border-radius: 18px;
+      background: #FFFFFF;
+      box-shadow: 0 28px 56px -12px rgba(15, 23, 42, 0.38), 0 0 0 2.5px #111827;
+      padding: 14px;
+      transform: translate(-50%, -50%) rotate(-3deg) scale(0.96);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .drag-ghost-card.over-hand {
+      transform: translate(-50%, -50%) rotate(0deg) scale(1.05);
+      box-shadow: 0 28px 56px -12px rgba(16, 185, 129, 0.5), 0 0 0 3px #10B981;
+    }
+
+    .drag-ghost-card.spring-back {
+      transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1), top 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s ease, opacity 0.3s ease;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.85);
+    }
+
+    /* ============================================================
+       EXPANDED METHOD CARD & 3D TILT GLOSS
+       ============================================================ */
+    .method-card-paper {
+      background: #FFFFFF;
+      border-radius: 24px;
+      box-shadow:
+        0 32px 64px -16px rgba(15, 23, 42, 0.28),
+        0 12px 24px -8px rgba(15, 23, 42, 0.12),
+        0 0 0 1px rgba(15, 23, 42, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .card-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .card-scroll::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.4);
+      border-radius: 999px;
+    }
+
+    /* Hand Drawer & Drop-Zone Styling */
+    .hand-drawer {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+    }
+    .hand-drawer.is-collapsed {
+      transform: translateY(calc(100% - 58px));
+    }
+    .hand-drawer.drop-target-active {
+      border-top-color: #10B981;
+      box-shadow: 0 -16px 44px rgba(16, 185, 129, 0.34);
+      background-color: rgba(236, 253, 245, 0.99);
+    }
+    @keyframes handDockPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+    .hand-drawer.drop-target-active .hand-dock-header {
+      animation: handDockPulse 0.85s ease-in-out infinite;
+    }
+
+    /* Hand Card Drag-and-Drop Reorder Styling */
+    .hand-card-item {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+      touch-action: none;
+      cursor: grab;
+    }
+    .hand-card-item:active {
+      cursor: grabbing;
+    }
+    .hand-card-item.is-reordering {
+      opacity: 0.28;
+      border: 2px dashed #9CA3AF;
+      background: #F9FAFB;
+      box-shadow: none;
+      transform: scale(0.97);
+    }
+    .hand-card-item.is-drop-target {
+      border-color: #2563EB;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+    }
+    .hand-drag-ghost {
+      position: fixed;
+      z-index: 80;
+      pointer-events: none;
+      border-radius: 16px;
+      background: #FFFFFF;
+      box-shadow: 0 22px 44px -10px rgba(15, 23, 42, 0.34), 0 0 0 2px #111827;
+      transform: translate(-50%, -50%) rotate(2.5deg) scale(1.04);
+      will-change: left, top;
+    }
+
+    @keyframes cardDealIn {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-deal-in {
+      animation: cardDealIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* ============================================================
+       DEDICATED PRINT LAYOUT (@media print) — 3.5" x 5" PHYSICAL CARDS
+       ============================================================ */
+    #print-sheet-container {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: letter portrait;
+        margin: 0.35in;
+      }
+
+      body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      header, main, aside, #card-modal, #reference-modal, #welcome-modal, #toast-banner, .drag-ghost-card {
+        display: none !important;
+      }
+
+      #print-sheet-container {
+        display: block !important;
+        width: 100%;
+      }
+
+      .print-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 3.5in);
+        gap: 0.25in;
+        justify-content: center;
+      }
+
+      .print-physical-card {
+        width: 3.5in;
+        height: 5in;
+        border: 1pt dashed #9CA3AF;
+        border-radius: 0.18in;
+        padding: 0.22in 0.24in;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: #FFFFFF !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- ============================================================
+       TOP NAVIGATION / STUDIO HEADER
+       ============================================================ -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gray-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand Lockup -->
+      <button onclick="resetToPackStage()" class="flex items-center text-left group focus:outline-none">
+        <div id="header-emblem" class="flex items-center shrink-0"></div>
+      </button>
+
+      <!-- Header Utility Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <button onclick="openWelcomeModal()" class="px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200/80 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Rule Card</span>
+        </button>
+
+        <button onclick="openResourcesModal()" class="px-3 py-2 rounded-full text-xs sm:text-sm font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200/80 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+          <span class="hidden sm:inline">Method</span> Resources
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN INTERACTIVE STAGE
+       ============================================================ -->
+  <main class="flex-1 flex flex-col justify-between pb-20 relative overflow-hidden">
+
+    <!-- STAGE 1: GRAB & SWIPE FOIL BOOSTER PACK STAGE -->
+    <section id="stage-packs" class="flex-1 flex flex-col items-center justify-center px-4 py-4 sm:py-6">
+      <div id="packs-stage-container" class="relative w-full max-w-5xl flex items-center justify-center h-[425px] sm:h-[465px]">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Pack Pagination Dots + Rip CTA -->
+      <div class="mt-4 sm:mt-5 flex flex-col items-center gap-3.5">
+        <div id="pack-dots" class="flex items-center gap-2"></div>
+
+        <button id="rip-pack-cta" onclick="triggerPackRip()" class="px-8 py-3.5 rounded-full font-display font-bold text-white text-sm sm:text-base shadow-xl hover:shadow-2xl hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center gap-2.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span id="rip-cta-label">Rip Strategize Pack</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 2: 3D CIRCULAR CAROUSEL REVEAL -->
+    <section id="stage-carousel" class="hidden flex-1 flex-col items-center justify-between px-3 sm:px-6 pt-3 pb-4 animate-deal-in">
+      <!-- Top Phase Switcher & Back Bar -->
+      <div class="relative z-30 w-full max-w-5xl flex flex-wrap items-center justify-between gap-2 mb-1">
+        <button onclick="resetToPackStage()" class="px-3.5 py-2 rounded-full bg-white shadow-sm border border-gray-200 text-xs sm:text-sm font-semibold text-gray-700 hover:bg-gray-50 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          <span>Packs</span>
+        </button>
+
+        <!-- Quick Pack Switcher Tabs -->
+        <div id="carousel-phase-tabs" class="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5"></div>
+
+        <div class="text-xs font-semibold text-gray-500 bg-white/90 px-3 py-1.5 rounded-full border border-gray-200/80">
+          <span id="carousel-counter">1 / 8</span>
+        </div>
+      </div>
+
+      <!-- 3D Cylindrical Ring -->
+      <div id="carousel-scene" class="carousel-scene my-auto">
+        <div id="carousel-ring" class="carousel-ring"></div>
+      </div>
+
+      <!-- Carousel Controls -->
+      <div class="relative z-30 w-full max-w-lg flex flex-col items-center gap-2 mt-1">
+        <div class="flex items-center justify-center gap-2.5 sm:gap-3">
+          <button onclick="rotateCarouselBy(-1)" aria-label="Previous Card" class="p-3 rounded-full bg-white shadow-md border border-gray-200 text-gray-700 hover:bg-gray-50 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+
+          <button id="carousel-hand-toggle" onclick="toggleFrontCardInHand()" class="px-5 py-3 rounded-full bg-white text-gray-900 border border-gray-300 font-display font-bold text-xs sm:text-sm shadow-md hover:bg-gray-50 active:scale-95 transition flex items-center gap-1.5">
+            <span id="carousel-hand-toggle-text">+ Add to Hand</span>
+          </button>
+
+          <button onclick="rotateCarouselBy(1)" aria-label="Next Card" class="p-3 rounded-full bg-white shadow-md border border-gray-200 text-gray-700 hover:bg-gray-50 active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+        <p class="text-[11px] sm:text-xs text-gray-500 text-center">
+          Swipe sideways to spin · Tap front card to read · Drag any card down into <strong class="text-gray-700">My Hand</strong>
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       INTRO / RULE CARD WELCOME MODAL (Shown on Initial Launch)
+       ============================================================ -->
+  <div id="welcome-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/65 backdrop-blur-sm">
+    <div class="relative w-full max-w-2xl bg-white rounded-[24px] shadow-2xl overflow-y-auto card-scroll max-h-[92vh] p-5 sm:p-8 border border-gray-200/80 animate-deal-in">
+      <!-- Top Lockup -->
+      <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-gray-300">
+        <div id="welcome-emblem" class="flex items-center shrink-0"></div>
+        <div id="welcome-its-lockup" class="shrink-0"></div>
+      </div>
+
+      <!-- Rule Card Intro Statement -->
+      <p class="font-display font-bold text-base sm:text-xl text-gray-900 leading-snug py-4 border-b border-gray-300">
+        Design methods are targeted activities that drive the design process forward. These methods are organized into five practical modes of working, offering flexibility and making complexity easier to navigate.
+      </p>
+
+      <!-- Five Modes List -->
+      <div id="welcome-phases-list" class="py-4 space-y-3 border-b border-gray-300">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Interactive Deck & My Hand Mechanic Callout -->
+      <div class="my-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gray-900 text-white flex items-center justify-center shrink-0 shadow-sm" id="welcome-hand-icon"></div>
+        <div class="text-xs sm:text-[13px] text-gray-700 leading-relaxed">
+          <div class="font-display font-extrabold text-gray-900 text-sm mb-0.5">How to Build Your Project Deck</div>
+          Swipe across the 5 phase booster packs and tear open the top foil strip to explore all 29 method cards. <strong class="text-gray-900">Drag cards directly down into "My Hand"</strong> (or tap <span class="font-semibold">+ Add to Hand</span>) to sequence your custom workshop or project plan, then <strong class="text-gray-900">Print Cards</strong> as physical 3.5" × 5" cards.
+        </div>
+      </div>
+
+      <!-- Footer + Start CTA -->
+      <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="font-display font-extrabold text-xs leading-tight text-gray-900">
+            Design for<br>People<span class="text-[#EC6434]">.</span>
+          </div>
+          <span class="text-xs font-bold text-gray-500 underline">on.ny.gov/designmethods</span>
+        </div>
+
+        <button onclick="closeWelcomeModal()" class="w-full sm:w-auto px-7 py-3 rounded-full bg-gray-900 hover:bg-gray-800 text-white font-display font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+          <span>Start Ripping Packs</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       STAGE 3: ZOOMED-IN INTERACTIVE METHOD CARD MODAL
+       ============================================================ -->
+  <div id="card-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/65 backdrop-blur-sm">
+    <div class="relative w-full max-w-[540px] flex flex-col items-center max-h-[95vh]">
+
+      <!-- Top Modal Action Bar -->
+      <div class="w-full flex items-center justify-between gap-2 mb-2.5 px-1">
+        <div class="flex items-center gap-1.5">
+          <button onclick="stepModalCard(-1)" class="px-3 py-1.5 rounded-full bg-white/95 hover:bg-white text-gray-800 text-xs font-bold shadow flex items-center gap-1 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Prev
+          </button>
+          <button onclick="stepModalCard(1)" class="px-3 py-1.5 rounded-full bg-white/95 hover:bg-white text-gray-800 text-xs font-bold shadow flex items-center gap-1 transition">
+            Next
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="modal-hand-btn" onclick="toggleModalCardInHand()" class="px-4 py-1.5 rounded-full text-xs font-bold shadow transition flex items-center gap-1.5 bg-white text-gray-900 hover:bg-gray-100">
+            + Add to My Hand
+          </button>
+          <button onclick="closeCardModal()" aria-label="Close Card" class="p-2 rounded-full bg-white/95 hover:bg-white text-gray-800 shadow transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Physical Replica Card Container -->
+      <div id="expanded-card-container" class="method-card-paper w-full overflow-y-auto card-scroll p-5 sm:p-8 text-left">
+        <div id="expanded-card-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       METHOD RESOURCES INDEX MODAL
+       ============================================================ -->
+  <div id="reference-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/65 backdrop-blur-sm">
+    <div class="relative w-full max-w-4xl flex flex-col max-h-[92vh]">
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <span class="px-4 py-1.5 rounded-full text-xs font-bold bg-white text-gray-900 shadow">
+          Method Resources Index (All 29 Cards)
+        </span>
+        <button onclick="closeResourcesModal()" class="p-2 rounded-full bg-white/95 hover:bg-white text-gray-800 shadow transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="reference-modal-body" class="bg-white rounded-[24px] shadow-2xl overflow-y-auto card-scroll p-5 sm:p-9 border border-gray-200/80">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       STAGE 4: COLLAPSIBLE "MY HAND" / PROJECT DECK TRAY + DROP ZONE
+       ============================================================ -->
+  <aside id="hand-drawer" class="hand-drawer is-collapsed fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-gray-200 shadow-[0_-10px_30px_rgba(15,23,42,0.08)]">
+    <!-- Always-Visible Toggle Handle Bar -->
+    <div class="hand-dock-header max-w-7xl mx-auto px-3 sm:px-6 h-[58px] flex items-center justify-between gap-2">
+      <button onclick="toggleHandDrawer()" class="flex items-center gap-2 sm:gap-2.5 py-1.5 text-left focus:outline-none group">
+        <span id="hand-drawer-icon" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gray-900 text-white shadow-sm shrink-0"></span>
+        <span class="font-display font-bold text-xs sm:text-sm text-gray-900">My Hand</span>
+        <span id="hand-count-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">0</span>
+        <span id="hand-toggle-label" class="text-xs font-semibold text-gray-500 group-hover:text-gray-800 ml-0.5 flex items-center gap-1">
+          <span class="hidden xs:inline">Show Hand</span>
+          <svg id="hand-chevron" class="w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+        </span>
+      </button>
+
+      <!-- Quick Hand Export & Print Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="print-hand-btn" onclick="openPrintPreviewModal()" class="hidden px-3 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition flex items-center gap-1.5 shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span>Print Cards</span>
+        </button>
+
+        <button id="clear-hand-btn" onclick="clearHand()" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold text-gray-600 hover:text-red-600 hover:bg-red-50 transition">
+          Clear Hand
+        </button>
+      </div>
+    </div>
+
+    <!-- Expandable Cards Tray -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-5 pt-1">
+      <div id="hand-cards-container" class="flex items-stretch gap-3 overflow-x-auto py-2 min-h-[146px]">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </aside>
+
+  <!-- Floating Drag-to-Hand Ghost Element -->
+  <div id="drag-ghost" class="drag-ghost-card hidden"></div>
+
+  <!-- Interactive 3.5" x 5" Print Preview Modal (Works even when iframe blocks window.print) -->
+  <div id="print-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/70 backdrop-blur-sm">
+    <div class="relative w-full max-w-4xl flex flex-col max-h-[92vh] bg-gray-100 rounded-[24px] shadow-2xl overflow-hidden border border-gray-200">
+      <div class="bg-white px-4 sm:px-6 py-3.5 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-display font-extrabold text-sm sm:text-base text-gray-900">Print Sheet Preview (3.5" × 5" Physical Cards)</h3>
+          <p class="text-[11px] text-gray-500">Formatted 2-up on US Letter with dashed cut guides.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openStandalonePrintTab()" class="px-3.5 py-2 rounded-full text-xs font-bold bg-gray-900 text-white hover:bg-gray-800 transition flex items-center gap-1.5 shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+            <span>Open Print Tab / Save PDF</span>
+          </button>
+          <button onclick="triggerNativePrint()" class="px-3.5 py-2 rounded-full text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition flex items-center gap-1.5 shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            <span>Print Now</span>
+          </button>
+          <button onclick="closePrintPreviewModal()" aria-label="Close Print Preview" class="p-2 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="print-preview-body" class="flex-1 overflow-y-auto card-scroll p-4 sm:p-6 flex justify-center">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated 3.5" x 5" Print Sheet Container (Visible only during @media print) -->
+  <div id="print-sheet-container"></div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+    <div id="toast-text" class="px-4 py-2 rounded-full bg-gray-900 text-white text-xs font-bold shadow-xl whitespace-nowrap"></div>
+  </div>
+
+  <!-- ============================================================
+       APPLICATION DATA & INTERACTIVE ENGINE
+       ============================================================ -->
+  <script>
+    /**
+     * =========================================================================
+     * DECK_DATA CONFIGURATION (All 5 Phases & 29 Verbatim Method Cards)
+     * =========================================================================
+     */
+    const DECK_DATA = {
+      title: "New York State Design Methods.",
+      agency: "Office of Information Technology Services",
+      office: "CHIEF DIGITAL OFFICE",
+      url: "on.ny.gov/designmethods",
+      ruleIntro: "Design methods are targeted activities that drive the design process forward. These methods are organized into five practical modes of working, offering flexibility and making complexity easier to navigate.",
+      packs: [
+        {
+          id: "strategize",
+          name: "Strategize.",
+          ruleSummary: "Establish clarity and alignment with in the project team.",
+          tagline: "Establish clarity and alignment within the project team.",
+          color: "#2E7BBF",
+          accentDot: "#EC6434",
+          shape: "d-shield",
+          cards: [
+            {
+              id: "journey-map",
+              title: "Journey Map.",
+              subtitle: "Co-create a visual representation of your user's current experience.",
+              workshop: true,
+              resource: true,
+              icon: "journey-map",
+              howToStart: "Gather your cross-functional team and map out a user's current path to achieving their specific goal. Document the detailed steps a user takes, the sentiments and feelings they experience at each point, and all the various people and tools they interact with throughout the journey.",
+              whyItWorks: "Co-creating a journey map with your cross-functional team builds empathy, reveals pain points, and uncovers insights into the user's current experience. This shared view enables clear hypotheses and guides effective next steps for service improvement.",
+              whatToConsider: "In the private sector, journey maps often focus on customer touchpoints to optimize sales. To better serve New Yorkers, ensure your journey maps highlight the critical life events and essential needs that prompt individuals to interact with government services."
+            },
+            {
+              id: "how-might-we",
+              title: "How Might We...",
+              subtitle: "Reframe insights for ideation.",
+              workshop: true,
+              resource: true,
+              icon: "how-might-we",
+              howToStart: "As information is presented, have team members independently capture insights in the form of a question starting with 'How might we'. Later, use the 'How might we' questions to spark ideation.",
+              whyItWorks: "Working with sticky notes — physical or digital — encourages clarity and focus on the essential points. Turning insights into questions shifts the team's mindset from problem to possibility, opening up a wide range of potential solutions.",
+              whatToConsider: "For optimal results, employ this method in a collaborative setting, where it can be effectively combined with techniques such as voting and affinity mapping."
+            },
+            {
+              id: "stakeholder-map",
+              title: "Stakeholder Map.",
+              subtitle: "Visualize stakeholder roles and dynamics for product success.",
+              workshop: true,
+              resource: true,
+              icon: "stakeholder-map",
+              howToStart: "Begin by listing all individuals and teams connected to your product, then map their level of interest and influence.",
+              whyItWorks: "Understanding stakeholder motivations and influence is crucial for making informed decisions and streamlining workflows that drive product success.",
+              whatToConsider: "When stakeholder mapping, consider the broader ecosystem impacted by your product. In the public sector, this can include advocacy groups, community organizations, or other agencies."
+            },
+            {
+              id: "design-thinking-workshop",
+              title: "Design Thinking Workshop.",
+              subtitle: "Facilitate radical collaboration through structured design activities.",
+              workshop: false,
+              resource: true,
+              icon: "design-thinking-workshop",
+              howToStart: "Define your workshop objective and invite a diverse team for varied insights. Craft your agenda with curated activities that enable both divergent and convergent thinking. As a facilitator, set the tone early — remind participants there are no bad ideas, and use 'yes, and' to build on contributions and keep energy open.",
+              whyItWorks: "This human-centered approach anchors ideation in user needs. The design thinking toolset (sticky notes, whiteboards, and time-boxed activities) drives rapid team alignment and collaborative innovation.",
+              whatToConsider: "Although design thinking workshops can be held virtually, in-person sessions typically foster greater participant presence and a stronger willingness to contribute."
+            },
+            {
+              id: "affinity-mapping",
+              title: "Affinity Mapping.",
+              subtitle: "Organize raw, qualitative data into emergent themes.",
+              workshop: true,
+              resource: false,
+              icon: "affinity-mapping",
+              howToStart: "Start with each distinct piece of data on a separate sticky note — physical or digital. Group similar notes, then move and refine these groups until meaningful insights emerge. Once clusters are formed, name each group to define its overarching theme.",
+              whyItWorks: "Affinity mapping organizes unstructured data (like ideas or research findings) into clear themes. By grouping similar information, it reveals patterns and relationships that individual items don't show.",
+              whatToConsider: "This method excels as a collaborative tool in design thinking workshops, guiding teams to converge on ideas after divergent sessions."
+            },
+            {
+              id: "dot-voting",
+              title: "Dot Voting.",
+              subtitle: "Quickly prioritize options using group input.",
+              workshop: true,
+              resource: false,
+              icon: "dot-voting",
+              howToStart: "With a list of items or themes to prioritize, give each participant a set number of \"dots\" (e.g., 3-5 dots per person). Instruct them to vote on the items they believe are most important or impactful. Dots can be placed on a single item or spread across multiple. Count the dots to identify the top-priority options.",
+              whyItWorks: "Dot voting is a simple, visual, and democratic method for gauging group consensus and prioritizing. It quickly surfaces the ideas with the most perceived impact or importance, without requiring extensive debate. This helps teams focus their efforts on the options that have the broadest support.",
+              whatToConsider: "Consider giving key decision-makers or experts more votes to reflect their influence."
+            },
+            {
+              id: "effort-v-impact",
+              title: "Effort v Impact.",
+              subtitle: "Visualize effort vs. impact for strategic decision-making.",
+              workshop: true,
+              resource: false,
+              icon: "effort-v-impact",
+              howToStart: "Draw a 2x2 matrix with \"Effort\" (Low to High) on the horizontal axis and \"Impact\" (Low to High) on the vertical axis. As a group, discuss and place each item onto the matrix based on estimated effort and impact. Aim for consensus on each item's placement.",
+              whyItWorks: "By roughly plotting items based on their estimated effort and impact, Effort vs. Impact mapping helps teams identify quick wins, major projects, and areas to avoid, leading to more strategic decision-making.",
+              whatToConsider: "In the private sector, impact typically focuses on financial metrics. For New York State government, impact is measured by its effect on residents and the agencies serving them."
+            },
+            {
+              id: "design-brief",
+              title: "Design Brief.",
+              subtitle: "Align your team on the problem, users, and constraints before design work begins.",
+              workshop: false,
+              resource: true,
+              icon: "design-brief",
+              howToStart: "Define the core challenge, who the users are, what success looks like, and what constraints the team is working within. Capture risks, open questions, and anything that's explicitly out of scope.",
+              whyItWorks: "A design brief creates shared understanding before any design work starts. When the problem, constraints, and success criteria are visible and agreed on, teams spend less time rehashing scope and more time solving the right problem. It also surfaces risks early — when they're easier to address.",
+              whatToConsider: "In government projects, constraints carry more weight than in the private sector. Policy requirements, legacy systems, and procurement timelines are real design constraints — not just background context. Make sure they're captured honestly so the team designs within reality from day one."
+            }
+          ]
+        },
+        {
+          id: "research",
+          name: "Research.",
+          ruleSummary: "Build a greater understanding of your problem and the people it impacts.",
+          tagline: "Build a greater understanding of your problem and the people it impacts.",
+          color: "#EC6434",
+          accentDot: "#2E7BBF",
+          shape: "quarter-round",
+          cards: [
+            {
+              id: "user-interview",
+              title: "User Interview.",
+              subtitle: "Engage in one-on-one sessions to deeply understand user perspectives and behaviors.",
+              workshop: false,
+              resource: false,
+              icon: "user-interview",
+              howToStart: "Clearly define your research goals, hypotheses, and knowledge gap to craft an interview script with key, open-ended questions. During interviews, focus on building rapport, active listening, and asking follow-up questions for deeper insights.",
+              whyItWorks: "User interviews facilitate direct conversations that reveal users' actual experiences, needs, motivations, and behaviors, often uncovering insights that wouldn't emerge through other methods. This qualitative approach provides the deep understanding necessary to guide effective product and service development.",
+              whatToConsider: "Unlike focus groups, one-on-one interviews foster deeper reflection from users and enable researchers to probe with specific follow-up questions, leading to greater success."
+            },
+            {
+              id: "expert-interview",
+              title: "Expert Interview.",
+              subtitle: "Gather domain knowledge from specialists.",
+              workshop: false,
+              resource: false,
+              icon: "expert-interview",
+              howToStart: "Target experts who fill your identified knowledge gaps. Develop a semi-structured script designed to probe deeply, and encourage the expert to explain concepts in layman's terms.",
+              whyItWorks: "This qualitative research method gathers deep insights from individuals with specialized domain knowledge. These experts provide critical context, whether they are specialists in policy or practitioners in the field.",
+              whatToConsider: "Subject matter experts often can't distinguish between fixed legal requirements and long-standing practices that could potentially change. Use probing questions to surface that distinction — it can reveal more design opportunity than the expert initially realizes."
+            },
+            {
+              id: "secondary-research",
+              title: "Secondary Research.",
+              subtitle: "Gather and analyze existing information before conducting primary research.",
+              workshop: false,
+              resource: false,
+              icon: "secondary-research",
+              howToStart: "Begin by identifying what information already exists — analytics, previous research, policy documents, reports from other agencies or states, and academic studies. Organize your findings around your research questions to identify what is already known and where the gaps are.",
+              whyItWorks: "Starting with what's already known saves time and resources, and ensures primary research efforts are focused on genuine gaps rather than questions that have already been answered. It also provides critical context for interpreting new findings.",
+              whatToConsider: "In NYS government, don't overlook internal sources — analytics, call center data, complaint logs, and previous audits can be rich starting points. Research from other state agencies, federal partners, and comparable states can also be highly relevant and easier to defend to stakeholders than private sector sources."
+            },
+            {
+              id: "comparative-research",
+              title: "Comparative Research.",
+              subtitle: "Research similar solutions and patterns.",
+              workshop: false,
+              resource: false,
+              icon: "comparative-research",
+              howToStart: "Investigate how others have tackled similar problems. Capture screenshots and notes and identify solutions and design patterns that might be applicable to your work.",
+              whyItWorks: "Users arrive with expectations shaped by their experiences on other websites. Employing proven design patterns is a key step toward creating an effective solution.",
+              whatToConsider: "Not every solution will be a direct match — focus on identifying patterns and principles you can adapt."
+            },
+            {
+              id: "card-sorting",
+              title: "Card Sorting.",
+              subtitle: "Uncover users’ mental models by having them sort and label topics.",
+              workshop: false,
+              resource: false,
+              icon: "card-sorting",
+              howToStart: "Write each topic on its own card and recruit 15–20 participants. Let them sort freely and label their own categories (open sort), or sort into categories you provide (closed sort).",
+              whyItWorks: "Card sorting reveals how users actually group and relate content, rather than how the team assumes it's organized. The result is navigation that feels intuitive to the people using it, not just logical to the people who built it.",
+              whatToConsider: "Government websites often mirror internal agency structures instead of how people actually think. To be effective, they should be organized around the user's needs, not bureaucratic departments."
+            },
+            {
+              id: "contextual-inquiry",
+              title: "Contextual Inquiry.",
+              subtitle: "Observe users in their real environment to see how they complete tasks.",
+              workshop: false,
+              resource: false,
+              icon: "contextual-inquiry",
+              howToStart: "Identify a few key users and observe them completing real tasks in their natural setting. Ask questions in the moment, but let their normal workflow and tasks guide the session rather than a script.",
+              whyItWorks: "What users say and what users do aren't always the same thing. Direct observation catches the friction, workarounds, and unspoken habits that shape the real experience.",
+              whatToConsider: "This method requires more planning and flexibility, since it depends on being physically present. In the public sector, that can mean coordinating facility access or accounting for residents who interact with services across different environments (digitally and in person)."
+            },
+            {
+              id: "watch-party",
+              title: "Watch Party.",
+              subtitle: "Watch research clips and react together.",
+              workshop: false,
+              resource: false,
+              icon: "watch-party",
+              howToStart: "Schedule a time and place to watch the research clips together as a group. Invite a cross-functional team so everyone can react to user insights in real time. Discuss standout quotes, unexpected behaviors, and moments that resonated the most.",
+              whyItWorks: "Watching raw research together gives everyone immediate, shared context. Group members view the exact same user moment through different lenses, spotting details others miss and sharing insights on the spot. It surfaces a much richer picture—far faster than any summary deck.",
+              whatToConsider: "Honor participant privacy by keeping the invite list limited to the core project team. This also keeps follow-up discussions focused and actionable."
+            }
+          ]
+        },
+        {
+          id: "define",
+          name: "Define.",
+          ruleSummary: "Organize research findings and emerging solutions to articulate the direction froward.",
+          tagline: "Organize research findings and emerging solutions to articulate the direction forward.",
+          color: "#009A6E",
+          accentDot: "#EC6434",
+          shape: "teardrop",
+          cards: [
+            {
+              id: "persona-development",
+              title: "Persona Development.",
+              subtitle: "Develop detailed user models to guide design decisions.",
+              workshop: true,
+              resource: true,
+              icon: "persona-development",
+              howToStart: "Extract key situations, motivations, and pain points from your research to build realistic user models. Once validated with stakeholders, share these profiles with the team to align design decisions with the actual people your product serves.",
+              whyItWorks: "Personas bridge the gap between research and execution by translating data into relatable archetypes. By giving a face and name to specific user goals, they create a shared mental model that keeps teams aligned, empathetic, and focused on delivering human-centered solutions.",
+              whatToConsider: "In the private sector, personas often serve as marketing tools designed to drive commercial goals. To better serve New Yorkers, ensure your profiles focus on the specific life events and essential needs that lead someone to seek state services."
+            },
+            {
+              id: "user-requirements-map",
+              title: "User Requirements Map.",
+              subtitle: "Humanize system specs.",
+              workshop: false,
+              resource: true,
+              icon: "user-requirements-map",
+              howToStart: "Translate the functional requirements into a map of user activities. Pinpoint key user tasks and detail the actionable steps and features needed for their successful completion.",
+              whyItWorks: "Translating requirements into user activities keeps the focus on what people actually need to accomplish, rather than what the system needs to do. This clarity helps teams identify and prioritize the features that matter most, bridging the gap between business requirements and design.",
+              whatToConsider: "For complex systems with multiple core functions, like employee-facing government applications, this method proves especially helpful."
+            },
+            {
+              id: "future-journey-blueprint",
+              title: "Future Journey Blueprint.",
+              subtitle: "Map the envisioned user path, guiding future design.",
+              workshop: false,
+              resource: true,
+              icon: "future-journey-blueprint",
+              howToStart: "Map the envisioned future user journey, including touch points that may not be directly related to the system that is in scope. Detail the high-level steps a user will take and identify any questions or considerations that arise.",
+              whyItWorks: "It visualizes how a user will traverse to and through a system, identifying key prototyping needs and interaction prioritization. It facilitates thinking about the overarching flow before screen-level details, and is most effective for linear processes.",
+              whatToConsider: "A future journey blueprint complements technical tools like process flow diagrams, ensuring user needs and experience remain central to design."
+            },
+            {
+              id: "value-proposition-development",
+              title: "Value Proposition Development.",
+              subtitle: "Clearly define the benefits your product or feature delivers to users.",
+              workshop: true,
+              resource: true,
+              icon: "value-proposition",
+              howToStart: "Review research findings to identify your users, key tasks, and pain points. Then, create statements that clearly demonstrate how your product or feature addresses these needs.",
+              whyItWorks: "This method establishes strong connections between user pain points and the unique benefits your product provides. It shifts the focus from listing features to highlighting the outcomes that matter to users. The value proposition acts as a north star for project teams, guiding their decisions and ensuring alignment throughout the design process.",
+              whatToConsider: "In NYS government, value propositions aren't about competitive advantage — they're about how a service meaningfully addresses a real need for New Yorkers. Validate with key decision-makers before moving forward."
+            },
+            {
+              id: "notification-map",
+              title: "Notification Map.",
+              subtitle: "Map key moments and intent to keep users on track.",
+              workshop: false,
+              resource: false,
+              icon: "notification-map",
+              howToStart: "Map the scenarios where users need to be informed, reminded, or brought back into the system — a status change, an approaching deadline, etc. For each, identify what the user needs to know, why it matters in that moment, and what action (if any) to take. Then match the channel and messaging to that intent.",
+              whyItWorks: "Notification mapping gives teams a 10,000-foot view of every moment users depend on the system to keep them informed. Starting from user need and intent — not just channel and message — helps teams cut noise, build trust, and drive users toward success.",
+              whatToConsider: "In the public sector, reaching every resident often requires blending digital channels with traditional outreach. Consider the timeline constraints of postal mail and provide timely digital notifications to bridge communication gaps."
+            }
+          ]
+        },
+        {
+          id: "create",
+          name: "Create.",
+          ruleSummary: "Visualize the future experience and make it real through flows and prototypes.",
+          tagline: "Visualize the future experience and make it real through flows and prototypes.",
+          color: "#A855C7",
+          accentDot: "#3B3B82",
+          shape: "circle",
+          cards: [
+            {
+              id: "conceptual-prototyping",
+              title: "Conceptual Prototyping.",
+              subtitle: "Transform abstract concepts into tangible realities.",
+              workshop: false,
+              resource: false,
+              icon: "conceptual-prototyping",
+              howToStart: "To visualize the potential future, organize your early concepts and identify the key screens and interactions that demonstrate the experience you're designing toward.",
+              whyItWorks: "This approach leverages the power of storytelling and visuals to create a shared vision for your product team and gather early feedback from users.",
+              whatToConsider: "Be aware that stakeholders may become attached to a design before deeper discovery is complete. To mitigate this, always clearly label and caveat that the prototype is conceptual."
+            },
+            {
+              id: "low-fidelity-prototyping",
+              title: "Low-Fidelity Prototyping.",
+              subtitle: "Create the scaffolding for user interactions.",
+              workshop: false,
+              resource: false,
+              icon: "low-fi-prototyping",
+              howToStart: "Centering on user tasks, create the preliminary blueprints of your screen flows. Prioritize navigational interactions and leave the finer details for later in the design process.",
+              whyItWorks: "By focusing on flow and interaction before visual details, designers ensure the core experience works for users before increasing complexity. This approach surfaces fundamental problems early, when they're far easier to fix.",
+              whatToConsider: "Resist the urge to jump straight to high-fidelity — fundamental flaws in flow and interaction are much easier to catch and fix at this stage than after significant design investment."
+            },
+            {
+              id: "high-fidelity-prototyping",
+              title: "High-Fidelity Prototyping.",
+              subtitle: "Create a realistic, interactive representation of the future product.",
+              workshop: false,
+              resource: true,
+              icon: "high-fi-prototyping",
+              howToStart: "With a rough blueprint of the screens and flows in place, you can now bring the final experience to life. Use a scenario-driven lens to refine interactions and define the final look and feel, ensuring accessibility is integrated into every detail.",
+              whyItWorks: "By simulating the final product, hi-fi prototypes elicit critical feedback from users and stakeholders, enabling iteration when it matters most. This invaluable resource streamlines front-end development and eliminates ambiguity.",
+              whatToConsider: "Avoid prototyping every screen and state. Instead, design key interactions and components once, then apply them consistently across the product — this saves time and ensures a coherent experience."
+            },
+            {
+              id: "ux-writing",
+              title: "UX Writing.",
+              subtitle: "Write to empower users to reach their objectives.",
+              workshop: false,
+              resource: true,
+              icon: "ux-writing",
+              howToStart: "Start by identifying every point where a user needs guidance — labels, instructions, calls to action, and error messages. Write clearly and concisely, using plain language and an active, friendly tone, and refine your copy as designs increase in fidelity.",
+              whyItWorks: "Good UX writing does more than simplify language — it actively guides users by making every next step clear, reducing confusion and the likelihood they'll abandon the task.",
+              whatToConsider: "In NYS government, plain language is both a professional and legal standard. Write for your specific audience's reading level, and remove any text that isn't essential to helping them complete their task."
+            },
+            {
+              id: "collaborative-sketching",
+              title: "Collaborative Sketching Session.",
+              subtitle: "Sketch fast, together, to converge on the strongest ideas.",
+              workshop: true,
+              resource: true,
+              icon: "collaborative-sketching",
+              howToStart: "Come prepared with a clear problem statement. Run at least two rounds: sketch individually and silently, then share back and discuss as a group. Use what surfaces to sharpen the next round.",
+              whyItWorks: "Sketching alone before discussing prevents groupthink and gives every voice equal footing. The shareback drives fast convergence, and repeating the cycle turns a wide set of ideas into one focused, validated concept.",
+              whatToConsider: "The problem framing matters as much as the sketching — a vague prompt produces vague ideas. Keep rounds tightly timed, and leave room in the shareback for real discussion, not just show-and-tell."
+            }
+          ]
+        },
+        {
+          id: "validate",
+          name: "Validate.",
+          ruleSummary: "Test your concepts and designs with real people to ensure effectiveness.",
+          tagline: "Test your concepts and designs with real people to ensure effectiveness.",
+          color: "#3B3B82",
+          accentDot: "#EC6434",
+          shape: "leaf",
+          cards: [
+            {
+              id: "conceptual-walkthrough",
+              title: "Conceptual Walkthrough.",
+              subtitle: "Test concepts with users early.",
+              workshop: false,
+              resource: false,
+              icon: "conceptual-walkthrough",
+              howToStart: "When your conceptual prototype is prepared, get it in front of your target audience. Guide users through the experience and elicit honest reactions and feedback.",
+              whyItWorks: "Early concept testing provides insight into user mental models, allowing for strategic pivots before significant resources are committed.",
+              whatToConsider: "The more polished the prototype, the more users might focus on how it looks, and not on how it works for them. Keep it rough to keep the conversation open."
+            },
+            {
+              id: "usability-testing",
+              title: "Usability Testing.",
+              subtitle: "Watch actual users attempt to complete tasks.",
+              workshop: false,
+              resource: false,
+              icon: "usability-testing",
+              howToStart: "Define your objectives and choose your approach (moderated/unmoderated, in-person/virtual). Prepare your test environment, craft realistic scenarios, and develop a guiding script. When ready, recruit suitable participants through a carefully designed screener, schedule, and execute the tests.",
+              whyItWorks: "Observing actual users uncovers critical improvement areas that project teams often miss. These insights accelerate decision-making by creating a shared understanding of user behavior, leading to a better customer experience.",
+              whatToConsider: "This method is often called \"user testing\" — but you are testing your product, not your users. In NYS government, the stakes are higher than in the private sector: when a service is mandatory and there's no alternative, poor usability isn't just frustrating, it's a barrier to access."
+            },
+            {
+              id: "design-walkthrough",
+              title: "Design Walkthrough.",
+              subtitle: "Walk stakeholders through a design anchored in a specific user's journey.",
+              workshop: false,
+              resource: false,
+              icon: "design-walkthrough",
+              howToStart: "Set the stage by introducing who the user is, what they're trying to accomplish, and where they are in their journey. Before walking through the design, clearly identify the specific areas where you're seeking feedback — this focuses the conversation and makes the most of your time together.",
+              whyItWorks: "Anchoring the walkthrough in a specific persona and scenario shifts the conversation from personal preference to user need, leading to more relevant and actionable feedback. Gathering stakeholder input early and often reduces the risk of significant changes late in the design process.",
+              whatToConsider: "In NYS government, stakeholders may include representatives from multiple agencies with different priorities. Be clear that you are seeking feedback on the design, not approval — and that the persona and scenario are tools for grounding the conversation, not the final word on who the users are."
+            },
+            {
+              id: "tree-testing",
+              title: "Tree Testing.",
+              subtitle: "Uncover navigation flaws by having users find content within your site's hierarchy.",
+              workshop: false,
+              resource: false,
+              icon: "tree-testing",
+              howToStart: "Create a text-only outline of your proposed site structure and write realistic, goal-based tasks. Present the outline to participants and track their success at clicking through to find the correct content.",
+              whyItWorks: "Early tree testing reveals if navigation is logical to the people using it, not just the team who built it. It validates that your planned structure matches users' mental models, allowing you to fix structural issues early.",
+              whatToConsider: "For content-heavy sites, pair open card sorting with tree testing. Card sorting untangles large amounts of information into logical clusters."
+            }
+          ]
+        }
+      ]
+    };
+
+    /**
+     * =========================================================================
+     * CUSTOM SVG ICONS & ILLUSTRATIONS
+     * =========================================================================
+     */
+    function getHandHoldingCardsSVG(size = 20) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="3" width="9" height="13" rx="2" transform="rotate(-14 6 3)" fill="currentColor" fill-opacity="0.18"/>
+        <rect x="11" y="2.5" width="9" height="13" rx="2" fill="currentColor" fill-opacity="0.32"/>
+        <rect x="15.5" y="4" width="9" height="13" rx="2" transform="rotate(14 15.5 4)" fill="currentColor" fill-opacity="0.12"/>
+        <path d="M5 17.5C5 15.8 6.5 14.5 8.5 14.5H13.5C14.8 14.5 15.8 15.4 15.8 16.5C15.8 17.6 14.8 18.5 13.5 18.5H10.5" />
+        <path d="M5 17.5V21C5 23.2 6.8 25 9 25H16.5C18.8 25 20.8 23.4 21.3 21.1L22.4 16.2C22.7 15 21.8 13.8 20.5 13.8C19.4 13.8 18.5 14.6 18.2 15.6L17.5 18.5" />
+      </svg>`;
+    }
+
+    function getPhaseShapeSVG(shape, color, size = 20, outline = false) {
+      const fill = outline ? "none" : color;
+      const stroke = outline ? color : "none";
+      const sw = outline ? 18 : 0;
+
+      if (shape === "d-shield") {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+          <path d="M12 12 H88 V52 C88 74.09 70.09 92 48 92 H52 C29.91 92 12 74.09 12 52 V12 Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+        </svg>`;
+      }
+      if (shape === "quarter-round") {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+          <path d="M12 12 H48 C70.09 12 88 29.91 88 52 V88 H12 V12 Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+        </svg>`;
+      }
+      if (shape === "teardrop") {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+          <path d="M50 12 H88 V50 C88 70.99 70.99 88 50 88 C29.01 88 12 70.99 12 50 C12 29.01 29.01 12 50 12 Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+        </svg>`;
+      }
+      if (shape === "circle") {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+          <circle cx="50" cy="50" r="38" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+        </svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none">
+        <path d="M50 12 H88 V50 C88 70.99 70.99 88 50 88 H12 V50 C12 29.01 29.01 12 50 12 Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+      </svg>`;
+    }
+
+    function getFiveShapeLogoSVG(height = 16) {
+      const w = Math.round(height * 3.1);
+      return `<svg width="${w}" height="${height}" viewBox="0 0 155 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M2 4 H44 V26 C44 37.6 34.6 47 23 47 C11.4 47 2 37.6 2 26 V4 Z" fill="#4BA3E3" stroke="#FFFFFF" stroke-width="2.5"/>
+        <path d="M32 4 H51 C62.6 4 72 13.4 72 25 V47 H32 V4 Z" fill="#EC6434" stroke="#FFFFFF" stroke-width="2.5"/>
+        <path d="M77 4 H98 V25 C98 37.15 88.15 47 76 47 C63.85 47 54 37.15 54 25 C54 12.85 63.85 4 77 4 Z" fill="#009A6E" stroke="#FFFFFF" stroke-width="2.5"/>
+        <circle cx="104" cy="25.5" r="21.5" fill="#B565D8" stroke="#FFFFFF" stroke-width="2.5"/>
+        <path d="M130 4 H152 V25 C152 37.15 142.15 47 130 47 H108 V25 C108 12.85 117.85 4 130 4 Z" fill="#3B3B82" stroke="#FFFFFF" stroke-width="2.5"/>
+      </svg>`;
+    }
+
+    function getNYSDesignMethodsLockupSVG(height = 24) {
+      const w = Math.round(height * 9.8);
+      return `<svg width="${w}" height="${height}" viewBox="0 0 490 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="NYS Design Methods.">
+        <path d="M2 4 H44 V26 C44 37.6 34.6 47 23 47 C11.4 47 2 37.6 2 26 V4 Z" fill="#4BA3E3" stroke="#FFFFFF" stroke-width="2.5"/>
+        <path d="M32 4 H51 C62.6 4 72 13.4 72 25 V47 H32 V4 Z" fill="#EC6434" stroke="#FFFFFF" stroke-width="2.5"/>
+        <path d="M77 4 H98 V25 C98 37.15 88.15 47 76 47 C63.85 47 54 37.15 54 25 C54 12.85 63.85 4 77 4 Z" fill="#009A6E" stroke="#FFFFFF" stroke-width="2.5"/>
+        <circle cx="104" cy="25.5" r="21.5" fill="#B565D8" stroke="#FFFFFF" stroke-width="2.5"/>
+        <path d="M130 4 H152 V25 C152 37.15 142.15 47 130 47 H108 V25 C108 12.85 117.85 4 130 4 Z" fill="#3B3B82" stroke="#FFFFFF" stroke-width="2.5"/>
+        <text x="166" y="37" fill="#111827" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="500" font-size="31" letter-spacing="-0.5">NYS Design</text>
+        <text x="342" y="37" fill="#111827" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="800" font-size="31" letter-spacing="-0.5">Methods<tspan fill="#4BA3E3">.</tspan></text>
+      </svg>`;
+    }
+
+    function getITSLockupSVG(height = 22) {
+      const w = Math.round(height * 5.4);
+      return `<svg width="${w}" height="${height}" viewBox="0 0 324 60" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-label="New York State Office of Information Technology Services Chief Digital Office">
+        <!-- New York State Outline with clean break along eastern border for NEW YORK STATE -->
+        <path d="M51 11 V6.5 L40 6.5 L34 11.5 L26 14 L23 19 L16 22.5 L8 24.5 L6.5 28.5 L10 32 L7.5 38 L10.5 41 H38 L47 43 L51 47.5 V43.5 M51 47.5 L55 50.5 L67 46.5 L66 44.5 L57 46 L52.5 43.5" stroke="#0E324F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <!-- NEW YORK STATE -->
+        <text x="47.5" y="21" fill="#0E324F" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="8.6" letter-spacing="0.2">NEW</text>
+        <text x="47.5" y="30.5" fill="#0E324F" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="8.6" letter-spacing="0.2">YORK</text>
+        <text x="47.5" y="40" fill="#0E324F" font-family="Inter, -apple-system, sans-serif" font-weight="800" font-size="8.6" letter-spacing="0.2">STATE</text>
+        <!-- Left Divider -->
+        <line x1="84" y1="6" x2="84" y2="54" stroke="#0E324F" stroke-width="1.4"/>
+        <!-- Office of Information Technology Services -->
+        <text x="93" y="26.5" fill="#0E324F" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="700" font-size="16.2" letter-spacing="-0.25">Office of Information</text>
+        <text x="93" y="46" fill="#0E324F" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="700" font-size="16.2" letter-spacing="-0.25">Technology Services</text>
+        <!-- Right Divider -->
+        <line x1="258" y1="6" x2="258" y2="54" stroke="#0E324F" stroke-width="1.4"/>
+        <!-- CHIEF DIGITAL OFFICE -->
+        <text x="267" y="20.5" fill="#0E324F" font-family="Inter, -apple-system, sans-serif" font-weight="700" font-size="9.4" letter-spacing="0.7">CHIEF</text>
+        <text x="267" y="33" fill="#0E324F" font-family="Inter, -apple-system, sans-serif" font-weight="700" font-size="9.4" letter-spacing="0.7">DIGITAL</text>
+        <text x="267" y="45.5" fill="#0E324F" font-family="Inter, -apple-system, sans-serif" font-weight="700" font-size="9.4" letter-spacing="0.7">OFFICE</text>
+      </svg>`;
+    }
+
+    function getMethodIllustrationSVG(iconName, color, compact = false) {
+      const dark = "#0E324F";
+      const green = "#009A6E";
+      const orange = "#EC6434";
+      const purple = "#A855C7";
+      const navy = "#3B3B82";
+      const blue = "#2E7BBF";
+
+      const svgs = {
+        "journey-map": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <line x1="10" y1="45" x2="110" y2="45" stroke="${blue}" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"/>
+          <path d="M18 14 H34 V24 C34 31 28 36 22 36 C16 36 10 31 10 24 V14 Z" fill="${blue}"/>
+          <path d="M90 14 H108 V32 H90 V14 Z" fill="${blue}"/>
+          <circle cx="58" cy="45" r="20" stroke="${dark}" stroke-width="6" fill="white"/>
+          <line x1="44" y1="45" x2="72" y2="45" stroke="${blue}" stroke-width="5" stroke-linecap="round"/>
+          <line x1="72" y1="60" x2="84" y2="75" stroke="${dark}" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="34" cy="60" r="4" fill="${blue}"/>
+          <circle cx="80" cy="24" r="4" fill="${blue}"/>
+        </svg>`,
+
+        "how-might-we": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <rect x="24" y="8" width="72" height="74" rx="4" fill="${blue}"/>
+          <text x="60" y="42" text-anchor="middle" fill="${dark}" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="16">HMW</text>
+          <text x="60" y="66" text-anchor="middle" fill="${dark}" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="24">?</text>
+        </svg>`,
+
+        "stakeholder-map": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <line x1="36" y1="36" x2="78" y2="48" stroke="${blue}" stroke-width="2.5"/>
+          <line x1="58" y1="20" x2="78" y2="48" stroke="${blue}" stroke-width="2.5"/>
+          <line x1="92" y1="20" x2="78" y2="48" stroke="${blue}" stroke-width="2.5"/>
+          <line x1="50" y1="70" x2="78" y2="48" stroke="${blue}" stroke-width="2.5"/>
+          <line x1="74" y1="74" x2="78" y2="48" stroke="${blue}" stroke-width="2.5"/>
+          <circle cx="36" cy="36" r="13" fill="${blue}"/>
+          <circle cx="36" cy="32" r="3.5" fill="white"/><path d="M29 43 C29 38 43 38 43 43" fill="white"/>
+          <circle cx="58" cy="20" r="10" fill="white" stroke="${dark}" stroke-width="2.5"/>
+          <circle cx="58" cy="17" r="2.8" fill="${blue}"/><path d="M53 25 C53 21 63 21 63 25" fill="${blue}"/>
+          <circle cx="92" cy="20" r="11" fill="${blue}"/>
+          <circle cx="92" cy="17" r="3" fill="white"/><path d="M86 26 C86 22 98 22 98 26" fill="white"/>
+          <circle cx="50" cy="70" r="11" fill="${blue}"/>
+          <circle cx="50" cy="67" r="3" fill="white"/><path d="M44 76 C44 72 56 72 56 76" fill="white"/>
+          <circle cx="78" cy="48" r="16" fill="white" stroke="${dark}" stroke-width="3"/>
+          <circle cx="78" cy="43" r="4.5" fill="${blue}"/><path d="M69 57 C69 50 87 50 87 57" fill="${blue}"/>
+        </svg>`,
+
+        "design-thinking-workshop": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <rect x="20" y="8" width="80" height="74" rx="4" fill="${blue}"/>
+          <line x1="60" y1="18" x2="60" y2="72" stroke="${dark}" stroke-width="2.5" stroke-dasharray="4 4"/>
+          <path d="M30 45 L52 28 M30 45 L52 62" stroke="${dark}" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M68 28 L90 45 M68 62 L90 45" stroke="${dark}" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="41" y="23" text-anchor="middle" fill="${dark}" font-size="6.5" font-weight="800">DIVERGE</text>
+          <text x="79" y="23" text-anchor="middle" fill="${dark}" font-size="6.5" font-weight="800">CONVERGE</text>
+        </svg>`,
+
+        "affinity-mapping": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <rect x="30" y="8" width="18" height="18" rx="3" fill="${blue}"/>
+          <rect x="52" y="8" width="18" height="18" rx="3" fill="${blue}"/>
+          <rect x="74" y="8" width="18" height="18" rx="3" fill="${blue}"/>
+          <rect x="30" y="29" width="18" height="18" rx="3" fill="${dark}"/>
+          <rect x="52" y="29" width="18" height="18" rx="3" fill="${dark}"/>
+          <rect x="74" y="29" width="18" height="18" rx="3" fill="${dark}"/>
+          <rect x="30" y="50" width="18" height="18" rx="3" fill="${dark}"/>
+          <rect x="52" y="50" width="18" height="18" rx="3" fill="${dark}"/>
+          <rect x="30" y="71" width="18" height="15" rx="3" fill="${dark}"/>
+        </svg>`,
+
+        "dot-voting": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <rect x="8" y="18" width="31" height="54" rx="6" fill="${blue}"/>
+          <circle cx="19" cy="31" r="4" fill="${dark}"/><circle cx="29" cy="31" r="4" fill="${dark}"/>
+          <line x1="14" y1="52" x2="33" y2="52" stroke="${dark}" stroke-width="3" stroke-linecap="round"/>
+          <rect x="44.5" y="18" width="31" height="54" rx="6" fill="${blue}"/>
+          <circle cx="55" cy="31" r="4" fill="${dark}"/><circle cx="65" cy="31" r="4" fill="${dark}"/>
+          <circle cx="55" cy="42" r="4" fill="${dark}"/><circle cx="65" cy="42" r="4" fill="${dark}"/>
+          <line x1="50" y1="58" x2="70" y2="58" stroke="${dark}" stroke-width="3" stroke-linecap="round"/>
+          <rect x="81" y="18" width="31" height="54" rx="6" fill="${blue}"/>
+          <circle cx="91" cy="31" r="4" fill="${dark}"/><circle cx="101" cy="31" r="4" fill="${dark}"/>
+          <circle cx="91" cy="42" r="4" fill="${dark}"/>
+          <line x1="87" y1="56" x2="106" y2="56" stroke="${dark}" stroke-width="3" stroke-linecap="round"/>
+        </svg>`,
+
+        "effort-v-impact": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <line x1="60" y1="8" x2="60" y2="82" stroke="${dark}" stroke-width="3" stroke-linecap="round"/>
+          <line x1="16" y1="45" x2="104" y2="45" stroke="${dark}" stroke-width="3" stroke-linecap="round"/>
+          <rect x="30" y="16" width="22" height="22" rx="2" fill="#93C5FD"/>
+          <rect x="68" y="16" width="22" height="22" rx="2" fill="${blue}"/>
+          <rect x="30" y="52" width="22" height="22" rx="2" fill="${blue}"/>
+          <rect x="68" y="52" width="22" height="22" rx="2" fill="#93C5FD"/>
+        </svg>`,
+
+        "design-brief": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <circle cx="52" cy="58" r="24" stroke="${blue}" stroke-width="3.5"/>
+          <circle cx="52" cy="58" r="15" stroke="${blue}" stroke-width="3.5"/>
+          <circle cx="52" cy="58" r="6" stroke="${blue}" stroke-width="3.5"/>
+          <rect x="46" y="10" width="12" height="34" rx="3" fill="${dark}"/>
+          <polygon points="46,44 58,44 52,56" fill="white" stroke="${dark}" stroke-width="2"/>
+          <polygon points="50,52 54,52 52,57" fill="${dark}"/>
+          <path d="M62 12 H96 L90 21 L96 30 H62 V12 Z" fill="${blue}"/>
+        </svg>`,
+
+        "user-interview": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <circle cx="32" cy="24" r="7" fill="${orange}"/>
+          <path d="M26 36 V56 H44 V76" stroke="${orange}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="88" cy="24" r="7" fill="#111827"/>
+          <path d="M94 36 V56 H76 V76" stroke="#111827" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="48" y1="48" x2="72" y2="48" stroke="#111827" stroke-width="5" stroke-linecap="round"/>
+          <line x1="60" y1="48" x2="60" y2="76" stroke="#111827" stroke-width="5" stroke-linecap="round"/>
+          <rect x="44" y="24" width="20" height="13" rx="3" fill="${orange}"/>
+          <circle cx="50" cy="30.5" r="1.5" fill="white"/><circle cx="54" cy="30.5" r="1.5" fill="white"/><circle cx="58" cy="30.5" r="1.5" fill="white"/>
+        </svg>`,
+
+        "expert-interview": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <circle cx="28" cy="28" r="7" stroke="#111827" stroke-width="3"/>
+          <path d="M22 40 V60 H40 V78" stroke="#111827" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="92" cy="28" r="7" stroke="#111827" stroke-width="3"/>
+          <path d="M98 40 V60 H80 V78" stroke="#111827" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="44" y1="52" x2="76" y2="52" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="60" y1="52" x2="60" y2="78" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="60" cy="18" r="7" stroke="${orange}" stroke-width="3"/>
+          <polygon points="60,30 62,35 67,35 63,38 64,43 60,40 56,43 57,38 53,35 58,35" fill="${orange}"/>
+        </svg>`,
+
+        "secondary-research": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <rect x="24" y="42" width="22" height="28" rx="3" stroke="#111827" stroke-width="3" fill="white"/>
+          <line x1="29" y1="50" x2="41" y2="50" stroke="${orange}" stroke-width="2.5"/>
+          <line x1="29" y1="56" x2="41" y2="56" stroke="${orange}" stroke-width="2.5"/>
+          <rect x="44" y="38" width="44" height="36" rx="4" stroke="#111827" stroke-width="3" fill="white"/>
+          <polyline points="52,62 62,54 72,60 80,50" stroke="${orange}" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="52" cy="62" r="3" fill="${orange}"/><circle cx="62" cy="54" r="3" fill="${orange}"/><circle cx="72" cy="60" r="3" fill="${orange}"/><circle cx="80" cy="50" r="3" fill="${orange}"/>
+          <circle cx="42" cy="22" r="13" stroke="${orange}" stroke-width="5" fill="white"/>
+          <line x1="32" y1="32" x2="18" y2="46" stroke="${orange}" stroke-width="6" stroke-linecap="round"/>
+        </svg>`,
+
+        "comparative-research": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <line x1="24" y1="24" x2="96" y2="30" stroke="#111827" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="60" cy="27" r="7" fill="white" stroke="#111827" stroke-width="4.5"/>
+          <line x1="60" y1="12" x2="60" y2="20" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="12" y1="58" x2="46" y2="58" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+          <line x1="24" y1="26" x2="15" y2="58" stroke="#111827" stroke-width="1.5"/>
+          <line x1="24" y1="26" x2="42" y2="58" stroke="#111827" stroke-width="1.5"/>
+          <rect x="20" y="38" width="16" height="18" rx="2" fill="white" stroke="#111827" stroke-width="2"/>
+          <rect x="24" y="43" width="8" height="8" rx="1.5" fill="${orange}"/>
+          <line x1="74" y1="64" x2="108" y2="64" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+          <line x1="94" y1="32" x2="78" y2="64" stroke="#111827" stroke-width="1.5"/>
+          <line x1="94" y1="32" x2="105" y2="64" stroke="#111827" stroke-width="1.5"/>
+          <rect x="82" y="44" width="16" height="18" rx="2" fill="white" stroke="#111827" stroke-width="2"/>
+          <rect x="86" y="49" width="8" height="8" rx="1.5" fill="${orange}"/>
+        </svg>`,
+
+        "card-sorting": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <rect x="10" y="12" width="18" height="12" rx="2" fill="${purple}"/>
+          <rect x="31" y="12" width="18" height="12" rx="2" fill="${green}"/>
+          <rect x="52" y="12" width="18" height="12" rx="2" fill="${blue}"/>
+          <rect x="73" y="12" width="18" height="12" rx="2" fill="${orange}"/>
+          <rect x="94" y="12" width="18" height="12" rx="2" fill="${navy}"/>
+          <rect x="10" y="27" width="18" height="12" rx="2" stroke="#D1D5DB" fill="white"/>
+          <rect x="31" y="27" width="18" height="12" rx="2" fill="${green}"/>
+          <rect x="52" y="27" width="18" height="12" rx="2" stroke="#D1D5DB" fill="white"/>
+          <rect x="73" y="27" width="18" height="12" rx="2" fill="${orange}"/>
+          <rect x="94" y="27" width="18" height="12" rx="2" fill="${navy}"/>
+          <rect x="52" y="42" width="18" height="12" rx="2" fill="${blue}"/>
+          <rect x="73" y="42" width="18" height="12" rx="2" fill="${orange}"/>
+          <rect x="10" y="57" width="18" height="12" rx="2" fill="${purple}"/>
+          <rect x="52" y="57" width="18" height="12" rx="2" fill="${blue}"/>
+        </svg>`,
+
+        "contextual-inquiry": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <rect x="36" y="14" width="72" height="50" rx="5" fill="#D1D5DB"/>
+          <rect x="42" y="20" width="60" height="36" rx="2" fill="white"/>
+          <rect x="64" y="64" width="16" height="12" fill="#9CA3AF"/>
+          <line x1="54" y1="76" x2="90" y2="76" stroke="#9CA3AF" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="42" cy="40" rx="10" ry="13" fill="white" stroke="#6B7280" stroke-width="2.5"/>
+          <path d="M34 28 C34 20 50 20 50 28 Z" fill="${orange}"/>
+          <circle cx="62" cy="36" r="8" stroke="${orange}" stroke-width="2.5" fill="white"/>
+          <line x1="56" y1="42" x2="49" y2="50" stroke="${orange}" stroke-width="3" stroke-linecap="round"/>
+          <rect x="44" y="54" width="10" height="10" rx="1.5" fill="${orange}"/>
+          <rect x="57" y="54" width="10" height="10" rx="1.5" fill="${orange}"/>
+        </svg>`,
+
+        "watch-party": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <circle cx="60" cy="44" r="34" fill="#D1D5DB" stroke="#111827" stroke-width="4"/>
+          <circle cx="60" cy="22" r="7" fill="${orange}" stroke="#111827" stroke-width="2"/>
+          <circle cx="79" cy="33" r="7" fill="${orange}" stroke="#111827" stroke-width="2"/>
+          <circle cx="79" cy="55" r="7" fill="${orange}" stroke="#111827" stroke-width="2"/>
+          <circle cx="60" cy="66" r="7" fill="${orange}" stroke="#111827" stroke-width="2"/>
+          <circle cx="41" cy="55" r="7" fill="${orange}" stroke="#111827" stroke-width="2"/>
+          <circle cx="41" cy="33" r="7" fill="${orange}" stroke="#111827" stroke-width="2"/>
+          <circle cx="60" cy="44" r="4" fill="white"/>
+          <line x1="60" y1="78" x2="96" y2="78" stroke="${orange}" stroke-width="4" stroke-linecap="round"/>
+        </svg>`,
+
+        "persona-development": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <rect x="28" y="10" width="30" height="30" rx="4" fill="${green}"/>
+          <rect x="62" y="10" width="30" height="30" rx="4" fill="${green}"/>
+          <rect x="28" y="44" width="30" height="30" rx="4" fill="${green}"/>
+          <rect x="62" y="44" width="30" height="30" rx="4" fill="${green}"/>
+          <circle cx="43" cy="23" r="5" fill="white"/><rect x="40" y="29" width="6" height="3" fill="white"/>
+          <circle cx="77" cy="25" r="6" stroke="white" stroke-width="2.5"/>
+          <circle cx="43" cy="59" r="5" fill="white"/>
+          <circle cx="77" cy="59" r="7" stroke="white" stroke-width="2"/><circle cx="77" cy="59" r="3" fill="white"/>
+        </svg>`,
+
+        "user-requirements-map": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <path d="M22 22 H84 C96 22 96 44 84 44 H36 C24 44 24 68 36 68 H96" stroke="${green}" stroke-width="4.5" stroke-linecap="round"/>
+          <polygon points="48,14 60,22 48,30" fill="white" stroke="${green}" stroke-width="3.5" stroke-linejoin="round"/>
+          <polygon points="72,36 60,44 72,52" fill="white" stroke="${green}" stroke-width="3.5" stroke-linejoin="round"/>
+          <polygon points="48,60 60,68 48,76" fill="white" stroke="${green}" stroke-width="3.5" stroke-linejoin="round"/>
+          <rect x="68" y="15" width="16" height="14" rx="3" fill="white" stroke="${green}" stroke-width="3"/>
+          <circle cx="42" cy="44" r="8" fill="white" stroke="${green}" stroke-width="3"/>
+          <circle cx="76" cy="68" r="8" fill="white" stroke="${green}" stroke-width="3"/>
+        </svg>`,
+
+        "future-journey-blueprint": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <rect x="22" y="14" width="76" height="62" rx="6" stroke="#111827" stroke-width="3.5" fill="white"/>
+          <path d="M44 62 C44 46 64 50 64 30" stroke="${green}" stroke-width="4.5" stroke-linecap="round"/>
+          <polyline points="57,36 64,28 71,36" stroke="${green}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M38 28 L46 36 M46 28 L38 36" stroke="${green}" stroke-width="4" stroke-linecap="round"/>
+          <path d="M62 56 L70 64 M70 56 L62 64" stroke="${green}" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="78" cy="44" r="6" stroke="${green}" stroke-width="4"/>
+        </svg>`,
+
+        "value-proposition": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <circle cx="46" cy="45" r="28" fill="${green}" fill-opacity="0.88"/>
+          <circle cx="74" cy="45" r="28" fill="#10B981" fill-opacity="0.85"/>
+          <path d="M60 22 C69 29 74 37 74 45 C74 53 69 61 60 68 C51 61 46 53 46 45 C46 37 51 29 60 22 Z" fill="#065F46"/>
+          <polygon points="60,34 63,41 71,41 65,46 67,54 60,49 53,54 55,46 49,41 57,41" fill="white"/>
+        </svg>`,
+
+        "notification-map": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <line x1="12" y1="46" x2="108" y2="46" stroke="${green}" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="24" cy="46" r="7" fill="white" stroke="${green}" stroke-width="4"/>
+          <circle cx="96" cy="46" r="7" fill="white" stroke="${green}" stroke-width="4"/>
+          <circle cx="60" cy="46" r="17" fill="white" stroke="${green}" stroke-width="4"/>
+          <path d="M60 35 C55 35 53 39 53 44 L51 49 H69 L67 44 C67 39 65 35 60 35 Z" fill="#EF4444"/>
+          <circle cx="60" cy="52" r="2.5" fill="#EF4444"/>
+          <path d="M40 28 C44 22 50 19 56 18" stroke="${green}" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M80 28 C76 22 70 19 64 18" stroke="${green}" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`,
+
+        "conceptual-prototyping": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <line x1="14" y1="45" x2="106" y2="45" stroke="${purple}" stroke-width="3.5"/>
+          <circle cx="12" cy="45" r="4.5" fill="white" stroke="${purple}" stroke-width="3"/>
+          <circle cx="108" cy="45" r="4.5" fill="white" stroke="${purple}" stroke-width="3"/>
+          <circle cx="34" cy="45" r="14" fill="white" stroke="${purple}" stroke-width="3.5"/>
+          <circle cx="34" cy="43" r="6" fill="${purple}"/>
+          <circle cx="60" cy="45" r="14" fill="white" stroke="${purple}" stroke-width="3.5"/>
+          <rect x="55" y="37" width="10" height="16" rx="1.5" stroke="${purple}" stroke-width="2"/>
+          <circle cx="86" cy="45" r="14" fill="white" stroke="${purple}" stroke-width="3.5"/>
+          <polyline points="80,45 84,49 93,40" stroke="${purple}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+
+        "low-fi-prototyping": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <rect x="16" y="10" width="34" height="70" rx="5" stroke="${purple}" stroke-width="3" fill="white"/>
+          <rect x="22" y="22" width="10" height="10" stroke="#9CA3AF" stroke-width="1.2"/>
+          <rect x="34" y="22" width="10" height="10" stroke="#9CA3AF" stroke-width="1.2"/>
+          <line x1="22" y1="44" x2="44" y2="44" stroke="#9CA3AF" stroke-width="2"/>
+          <line x1="22" y1="50" x2="44" y2="50" stroke="#9CA3AF" stroke-width="2"/>
+          <path d="M52 60 H60 V30 H68" stroke="${purple}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="64,26 68,30 64,34" stroke="${purple}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="70" y="10" width="34" height="70" rx="5" stroke="${purple}" stroke-width="3" fill="white"/>
+          <circle cx="87" cy="30" r="10" stroke="#9CA3AF" stroke-width="1.2"/>
+          <line x1="77" y1="48" x2="97" y2="48" stroke="#9CA3AF" stroke-width="2"/>
+          <line x1="77" y1="54" x2="97" y2="54" stroke="#9CA3AF" stroke-width="2"/>
+        </svg>`,
+
+        "high-fi-prototyping": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <rect x="16" y="10" width="34" height="70" rx="5" stroke="${purple}" stroke-width="3" fill="white"/>
+          <rect x="22" y="26" width="10" height="10" rx="2" fill="${purple}"/>
+          <rect x="34" y="26" width="10" height="10" rx="2" fill="${purple}"/>
+          <circle cx="27" cy="43" r="5" fill="${purple}"/>
+          <circle cx="39" cy="43" r="5" fill="${purple}"/>
+          <path d="M52 60 H60 V30 H68" stroke="${purple}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="64,26 68,30 64,34" stroke="${purple}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="70" y="10" width="34" height="70" rx="5" stroke="${purple}" stroke-width="3" fill="white"/>
+          <circle cx="87" cy="30" r="11" fill="${purple}"/>
+          <line x1="78" y1="48" x2="96" y2="48" stroke="#6B7280" stroke-width="2"/>
+          <line x1="80" y1="54" x2="94" y2="54" stroke="#6B7280" stroke-width="2"/>
+        </svg>`,
+
+        "ux-writing": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <rect x="18" y="12" width="84" height="54" rx="5" stroke="${purple}" stroke-width="3.5" fill="white"/>
+          <rect x="18" y="54" width="84" height="12" fill="${purple}"/>
+          <text x="24" y="63" fill="white" font-size="8" font-weight="800">UX</text>
+          <rect x="52" y="66" width="16" height="12" fill="${purple}"/>
+          <line x1="42" y1="78" x2="78" y2="78" stroke="${purple}" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="44" y1="26" x2="76" y2="26" stroke="#D1D5DB" stroke-width="3" stroke-linecap="round"/>
+          <line x1="44" y1="33" x2="76" y2="33" stroke="#D1D5DB" stroke-width="3" stroke-linecap="round"/>
+          <rect x="50" y="42" width="20" height="5" rx="2.5" fill="#D1D5DB"/>
+          <rect x="90" y="38" width="8" height="28" rx="3" fill="${purple}"/>
+          <polygon points="90,66 98,66 94,75" fill="white" stroke="${purple}" stroke-width="1.5"/>
+        </svg>`,
+
+        "collaborative-sketching": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <rect x="34" y="12" width="52" height="66" rx="3" fill="white" stroke="#E5E7EB" stroke-width="2"/>
+          <path d="M58 24 C48 24 44 33 46 42 C43 48 46 58 55 60 C57 62 59 61 59 58 V26 C59 24 58 24 58 24 Z" stroke="${purple}" stroke-width="2.5"/>
+          <path d="M62 24 C72 24 76 33 74 42 C77 48 74 58 65 60 C63 62 61 61 61 58 V26 C61 24 62 24 62 24 Z" stroke="${purple}" stroke-width="2.5"/>
+          <line x1="20" y1="36" x2="48" y2="52" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="98" y1="16" x2="72" y2="32" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>`,
+
+        "conceptual-walkthrough": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <circle cx="36" cy="45" r="24" stroke="${navy}" stroke-width="3.5"/>
+          <circle cx="84" cy="45" r="24" stroke="${navy}" stroke-width="3.5"/>
+          <circle cx="36" cy="36" r="7" fill="white" stroke="${navy}" stroke-width="2"/>
+          <polyline points="32,36 35,39 40,33" stroke="${green}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 42 V54 H32 V62" stroke="${navy}" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M48 42 V54 H40 V62" stroke="${navy}" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="84" cy="45" r="10" stroke="${navy}" stroke-width="5" stroke-dasharray="5 3"/>
+        </svg>`,
+
+        "usability-testing": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <rect x="20" y="10" width="76" height="52" rx="5" stroke="${navy}" stroke-width="3.5" fill="white"/>
+          <rect x="20" y="50" width="76" height="12" fill="${navy}"/>
+          <rect x="52" y="62" width="12" height="14" fill="${navy}"/>
+          <line x1="40" y1="76" x2="76" y2="76" stroke="${navy}" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="58" cy="24" r="4" fill="${navy}"/>
+          <line x1="42" y1="35" x2="74" y2="35" stroke="#D1D5DB" stroke-width="2.5"/>
+          <line x1="42" y1="41" x2="74" y2="41" stroke="#D1D5DB" stroke-width="2.5"/>
+          <circle cx="90" cy="60" r="15" fill="white" stroke="${navy}" stroke-width="3.5"/>
+          <polyline points="83,60 88,65 98,55" stroke="${green}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+
+        "design-walkthrough": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <circle cx="60" cy="45" r="28" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle cx="60" cy="40" r="5.5" fill="${navy}"/>
+          <path d="M51 54 C51 48 69 48 69 54" fill="${navy}"/>
+          <path d="M46 34 C52 26 68 26 74 34" stroke="${green}" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M74 56 C68 64 52 64 46 56" stroke="${green}" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="60" cy="14" r="8" fill="white" stroke="${navy}" stroke-width="2.5"/>
+          <circle cx="91" cy="45" r="8" fill="white" stroke="${navy}" stroke-width="2.5"/>
+          <circle cx="60" cy="76" r="8" fill="white" stroke="${navy}" stroke-width="2.5"/>
+          <circle cx="29" cy="45" r="8" fill="white" stroke="${navy}" stroke-width="2.5"/>
+        </svg>`,
+
+        "tree-testing": `<svg viewBox="0 0 120 90" fill="none" class="w-full h-full">
+          <polygon points="60,10 70,18 70,30 50,30 50,18" fill="${green}"/>
+          <line x1="60" y1="30" x2="60" y2="44" stroke="#9CA3AF" stroke-width="2.5"/>
+          <line x1="28" y1="38" x2="92" y2="38" stroke="#9CA3AF" stroke-width="2.5"/>
+          <line x1="28" y1="38" x2="28" y2="44" stroke="#9CA3AF" stroke-width="2.5"/>
+          <line x1="92" y1="38" x2="92" y2="44" stroke="#9CA3AF" stroke-width="2.5"/>
+          <rect x="18" y="44" width="20" height="12" rx="2" fill="${navy}"/>
+          <rect x="50" y="44" width="20" height="12" rx="2" fill="${navy}"/>
+          <rect x="82" y="44" width="20" height="12" rx="2" fill="${navy}"/>
+          <rect x="10" y="66" width="14" height="9" rx="1.5" fill="${navy}"/>
+          <rect x="28" y="66" width="14" height="9" rx="1.5" fill="${navy}"/>
+          <rect x="53" y="66" width="14" height="9" rx="1.5" fill="${navy}"/>
+          <rect x="78" y="66" width="14" height="9" rx="1.5" fill="${navy}"/>
+          <rect x="96" y="66" width="14" height="9" rx="1.5" fill="${navy}"/>
+        </svg>`
+      };
+
+      return svgs[iconName] || getPhaseShapeSVG("circle", color, compact ? 44 : 64, false);
+    }
+
+    /**
+     * =========================================================================
+     * APPLICATION STATE & AUDIO SYNTHESIS
+     * =========================================================================
+     */
+    const state = {
+      view: "packs", // "packs" | "carousel"
+      selectedPackIndex: 0,
+      carouselAngle: 0,
+      activeCardIndex: 0,
+      modalPackId: null,
+      modalCardIndex: null,
+      hand: [],
+      handExpanded: false,
+      isRipping: false
+    };
+
+    const gesture = {
+      mode: null,
+      startX: 0,
+      startY: 0,
+      lastX: 0,
+      lastY: 0,
+      packDragOffset: 0,
+      tearPackIdx: null,
+      tearProgress: 0,
+      tearDir: 1,
+      carouselStartAngle: 0,
+      carouselVelocity: 0,
+      lastMoveTime: 0,
+      dragCardObj: null,
+      dragCardPackObj: null,
+      dragSlotEl: null,
+      isOverHand: false,
+      reorderFromIdx: null,
+      reorderOverIdx: null,
+      reorderDragging: false,
+      reorderGhostEl: null
+    };
+
+    let carouselAnimFrame = null;
+    let audioCtx = null;
+
+    function playSound(type) {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        if (type === "rip") {
+          const bufferSize = Math.floor(audioCtx.sampleRate * 0.42);
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            const env = Math.sin((i / bufferSize) * Math.PI);
+            data[i] = (Math.random() * 2 - 1) * env * 0.55;
+          }
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(1400, now);
+          filter.frequency.exponentialRampToValueAtTime(4200, now + 0.35);
+          filter.Q.value = 1.6;
+
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.42);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          noise.start(now);
+
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(320, now + 0.14);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.46);
+          oscGain.gain.setValueAtTime(0.14, now + 0.14);
+          oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+          osc.connect(oscGain);
+          oscGain.connect(audioCtx.destination);
+          osc.start(now + 0.14);
+          osc.stop(now + 0.48);
+        } else if (type === "tick") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.045);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.045);
+        } else if (type === "deal") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.12);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        }
+      } catch (e) {
+        // Ignore audio errors on restricted environments
+      }
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById("toast-banner");
+      const text = document.getElementById("toast-text");
+      text.textContent = msg;
+      banner.classList.remove("opacity-0", "-translate-y-2");
+      banner.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(banner._timer);
+      banner._timer = setTimeout(() => {
+        banner.classList.add("opacity-0", "-translate-y-2");
+        banner.classList.remove("opacity-100", "translate-y-0");
+      }, 2200);
+    }
+
+    function formatCardTitle(title, accentDot) {
+      if (title.endsWith("...")) {
+        return `${title.slice(0, -3)}<span style="color:${accentDot}">...</span>`;
+      }
+      if (title.endsWith(".")) {
+        return `${title.slice(0, -1)}<span style="color:${accentDot}">.</span>`;
+      }
+      return title;
+    }
+
+    /**
+     * =========================================================================
+     * WELCOME RULE CARD MODAL
+     * =========================================================================
+     */
+    function renderWelcomeModal() {
+      document.getElementById("welcome-emblem").innerHTML = getNYSDesignMethodsLockupSVG(20);
+      document.getElementById("welcome-its-lockup").innerHTML = getITSLockupSVG(24);
+      document.getElementById("welcome-hand-icon").innerHTML = getHandHoldingCardsSVG(24);
+      document.getElementById("welcome-phases-list").innerHTML = DECK_DATA.packs.map((p) => `
+        <div class="flex items-start gap-3">
+          <div class="mt-0.5 shrink-0">${getPhaseShapeSVG(p.shape, p.color, 24, false)}</div>
+          <div>
+            <div class="font-display font-extrabold text-xs sm:text-sm text-gray-900">
+              ${p.name.replace(".", "")}<span style="color:${p.accentDot}">.</span>
+            </div>
+            <div class="text-xs text-gray-600 leading-snug">${p.ruleSummary}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openWelcomeModal() {
+      const modal = document.getElementById("welcome-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeWelcomeModal() {
+      const modal = document.getElementById("welcome-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.getElementById("welcome-modal").addEventListener("click", (e) => {
+      if (e.target.id === "welcome-modal") closeWelcomeModal();
+    });
+
+    /**
+     * =========================================================================
+     * STAGE 1: GRAB-AND-SWIPE FOIL BOOSTER PACKS & RIP ANIMATION
+     * =========================================================================
+     */
+    function renderPackStage() {
+      const container = document.getElementById("packs-stage-container");
+      const dotsEl = document.getElementById("pack-dots");
+      const ctaBtn = document.getElementById("rip-pack-cta");
+      const ctaLabel = document.getElementById("rip-cta-label");
+      const activePack = DECK_DATA.packs[state.selectedPackIndex];
+
+      ctaBtn.style.backgroundColor = activePack.color;
+      ctaLabel.textContent = `Rip ${activePack.name.replace(".", "")} Pack`;
+
+      dotsEl.innerHTML = DECK_DATA.packs.map((p, idx) => {
+        const isCurrent = idx === state.selectedPackIndex;
+        return `<button onclick="selectPack(${idx})" aria-label="Select ${p.name}"
+          class="h-2.5 rounded-full transition-all duration-300 ${isCurrent ? "w-7" : "w-2.5 bg-gray-300 hover:bg-gray-400"}"
+          style="${isCurrent ? `background-color:${p.color}` : ""}"></button>`;
+      }).join("");
+
+      const isMobile = window.innerWidth < 640;
+      const spreadX = isMobile ? 286 : 334;
+
+      container.innerHTML = DECK_DATA.packs.map((pack, i) => {
+        const offset = i - state.selectedPackIndex;
+        const absOffset = Math.abs(offset);
+        const translateX = offset * spreadX;
+        const translateZ = -absOffset * 95;
+        const rotateY = offset * -10;
+        const scale = absOffset === 0 ? 1 : Math.max(0.84, 1 - absOffset * 0.08);
+        const opacity = absOffset > 2 ? 0 : Math.max(0.62, 1 - absOffset * 0.18);
+        const zIndex = 20 - absOffset;
+
+        return `
+          <div class="foil-pack-wrapper"
+            data-pack-idx="${i}"
+            style="transform: translate3d(${translateX}px, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale}); opacity: ${opacity}; z-index: ${zIndex};">
+            <div class="foil-pack" id="foil-pack-${i}" style="border-top: 3px solid ${pack.color};">
+              <div class="foil-sheen"></div>
+              <div class="foil-edge-highlight"></div>
+
+              <!-- Top Tearable Foil Cap with Bidirectional Pull-Tab Animation -->
+              <div id="pack-top-cap-${i}" class="pack-top-cap">
+                <div class="foil-crimp-top"></div>
+                <div class="tear-strip-zone justify-end"
+                  onpointerdown="startTearDrag(event, ${i})">
+                  <div id="tear-slit-${i}" class="tear-slit-glow"></div>
+                  <span id="tear-handle-${i}" class="tear-pull-handle" style="background:${pack.color}">
+                    ← PULL →
+                  </span>
+                </div>
+              </div>
+
+              <!-- Inner Rising Card Stack Preview (Fanned Deck Revealed as Wrapper Peels Open) -->
+              <div class="pack-fan-left absolute inset-x-6 top-12 bottom-8 rounded-xl bg-white border-2 shadow-lg opacity-0 pointer-events-none z-4" style="border-color:${pack.color}"></div>
+              <div class="pack-fan-right absolute inset-x-6 top-12 bottom-8 rounded-xl bg-white border-2 shadow-lg opacity-0 pointer-events-none z-4" style="border-color:${pack.color}"></div>
+              <div class="pack-inner-deck absolute inset-x-4 top-10 bottom-6 rounded-xl bg-white border-2 shadow-2xl flex flex-col items-center justify-center p-4 opacity-0 pointer-events-none z-5" style="border-color:${pack.color}">
+                ${getPhaseShapeSVG(pack.shape, pack.color, 58, false)}
+                <div class="font-display font-extrabold text-lg mt-2 text-center" style="color:${pack.color}">${pack.name}</div>
+                <div class="text-[11px] font-semibold text-gray-500 mt-0.5">${pack.cards.length} Method Cards</div>
+              </div>
+
+              <!-- Pack Artwork Body Shell -->
+              <div class="pack-body-shell flex-1 flex flex-col justify-between bg-white relative z-10">
+                <div class="pack-body-tap flex-1 px-6 pt-4 pb-3 flex flex-col justify-between bg-white">
+                  <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400">NYS Design Methods</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+                        ${pack.cards.length} Cards
+                      </span>
+                    </div>
+                    <h2 class="font-display font-extrabold text-3xl tracking-tight leading-none mb-2" style="color: ${pack.color}">
+                      ${pack.name.replace(".", "")}<span style="color: ${pack.accentDot}">.</span>
+                    </h2>
+                    <p class="text-sm font-medium leading-snug" style="color: ${pack.color}">
+                      ${pack.tagline}
+                    </p>
+                  </div>
+
+                  <!-- Center Geometric Phase Outline Icon -->
+                  <div class="my-auto flex items-center justify-center py-2">
+                    ${getPhaseShapeSVG(pack.shape, pack.color, 144, true)}
+                  </div>
+
+                  <!-- Bottom Mini Emblem -->
+                  <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
+                    ${getFiveShapeLogoSVG(12)}
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Booster Pack</span>
+                  </div>
+                </div>
+
+                <!-- Bottom Foil Crimp -->
+                <div class="foil-crimp-bottom"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updatePackTransformsLive(dragPx) {
+      const wrappers = document.querySelectorAll(".foil-pack-wrapper");
+      const isMobile = window.innerWidth < 640;
+      const spreadX = isMobile ? 286 : 334;
+      const dragDeltaIdx = dragPx / spreadX;
+
+      wrappers.forEach((el, i) => {
+        el.classList.add("is-dragging");
+        const offset = (i - state.selectedPackIndex) + dragDeltaIdx;
+        const absOffset = Math.abs(offset);
+        const translateX = offset * spreadX;
+        const translateZ = -absOffset * 95;
+        const rotateY = offset * -10;
+        const scale = absOffset === 0 ? 1 : Math.max(0.84, 1 - absOffset * 0.08);
+        const opacity = absOffset > 2.3 ? 0 : Math.max(0.58, 1 - absOffset * 0.18);
+        el.style.transform = `translate3d(${translateX}px, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
+        el.style.opacity = opacity;
+        el.style.zIndex = Math.round(20 - absOffset);
+      });
+    }
+
+    function selectPack(idx) {
+      if (state.isRipping) return;
+      const maxIdx = DECK_DATA.packs.length - 1;
+      state.selectedPackIndex = Math.max(0, Math.min(maxIdx, idx));
+      playSound("tick");
+      renderPackStage();
+    }
+
+    // Grab-and-Swipe Pack Stage Pointer Events
+    const packsContainer = document.getElementById("packs-stage-container");
+
+    packsContainer.addEventListener("pointermove", (e) => {
+      if (state.view !== "packs") return;
+      const activePackEl = document.getElementById(`foil-pack-${state.selectedPackIndex}`);
+      if (activePackEl) {
+        const rect = activePackEl.getBoundingClientRect();
+        const px = ((e.clientX - rect.left) / rect.width) * 100;
+        const py = ((e.clientY - rect.top) / rect.height) * 100;
+        activePackEl.style.setProperty("--sheen-x", `${Math.max(0, Math.min(100, px))}%`);
+        activePackEl.style.setProperty("--sheen-y", `${Math.max(0, Math.min(100, py))}%`);
+      }
+    });
+
+    packsContainer.addEventListener("pointerdown", (e) => {
+      if (state.isRipping || gesture.mode === "tear-strip") return;
+      gesture.mode = "pack-swipe";
+      gesture.startX = e.clientX;
+      gesture.startY = e.clientY;
+      gesture.packDragOffset = 0;
+    });
+
+    function startTearDrag(e, packIdx) {
+      e.stopPropagation();
+      if (state.isRipping) return;
+      if (packIdx !== state.selectedPackIndex) {
+        selectPack(packIdx);
+        return;
+      }
+      gesture.mode = "tear-strip";
+      gesture.tearPackIdx = packIdx;
+      gesture.startX = e.clientX;
+      gesture.tearProgress = 0;
+      gesture.tearDir = 1;
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      if (gesture.mode === "pack-swipe") {
+        gesture.packDragOffset = e.clientX - gesture.startX;
+        updatePackTransformsLive(gesture.packDragOffset);
+      } else if (gesture.mode === "tear-strip") {
+        const idx = gesture.tearPackIdx;
+        const packEl = document.getElementById(`foil-pack-${idx}`);
+        const width = packEl ? packEl.offsetWidth : 280;
+        const rawDelta = e.clientX - gesture.startX;
+        const dir = rawDelta >= 0 ? 1 : -1;
+        const absDelta = Math.abs(rawDelta);
+        const progress = Math.min(1, absDelta / (width * 0.52));
+        gesture.tearProgress = progress;
+        gesture.tearDir = dir;
+
+        const slit = document.getElementById(`tear-slit-${idx}`);
+        const handle = document.getElementById(`tear-handle-${idx}`);
+        const cap = document.getElementById(`pack-top-cap-${idx}`);
+        if (slit) {
+          if (dir === 1) {
+            slit.style.left = "0px";
+            slit.style.right = "auto";
+          } else {
+            slit.style.right = "0px";
+            slit.style.left = "auto";
+          }
+          slit.style.width = `${progress * 100}%`;
+        }
+        if (handle) {
+          const maxTravel = width * 0.42;
+          handle.style.transform = `translateX(${dir * progress * maxTravel}px)`;
+        }
+        if (cap) {
+          cap.style.transformOrigin = dir === 1 ? "right bottom" : "left bottom";
+          cap.style.transform = `translate(${dir * progress * 14}px, ${-progress * 16}px) rotate(${dir * progress * 7}deg)`;
+        }
+
+        if (progress >= 0.85) {
+          gesture.mode = null;
+          triggerPackRip();
+        }
+      }
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (gesture.mode === "pack-swipe") {
+        const dx = gesture.packDragOffset;
+        gesture.mode = null;
+        document.querySelectorAll(".foil-pack-wrapper").forEach((el) => el.classList.remove("is-dragging"));
+
+        if (Math.abs(dx) < 10) {
+          const clickedWrapper = e.target.closest(".foil-pack-wrapper");
+          if (clickedWrapper) {
+            const clickedIdx = Number(clickedWrapper.dataset.packIdx);
+            if (clickedIdx !== state.selectedPackIndex) {
+              selectPack(clickedIdx);
+            } else {
+              triggerPackRip();
+            }
+          } else {
+            renderPackStage();
+          }
+          return;
+        }
+
+        if (dx < -48 && state.selectedPackIndex < DECK_DATA.packs.length - 1) {
+          selectPack(state.selectedPackIndex + 1);
+        } else if (dx > 48 && state.selectedPackIndex > 0) {
+          selectPack(state.selectedPackIndex - 1);
+        } else {
+          renderPackStage();
+        }
+      } else if (gesture.mode === "tear-strip") {
+        const idx = gesture.tearPackIdx;
+        const progress = gesture.tearProgress;
+        gesture.mode = null;
+
+        if (progress >= 0.35) {
+          triggerPackRip();
+        } else {
+          const slit = document.getElementById(`tear-slit-${idx}`);
+          const handle = document.getElementById(`tear-handle-${idx}`);
+          const cap = document.getElementById(`pack-top-cap-${idx}`);
+          if (slit) slit.style.width = "0%";
+          if (handle) handle.style.transform = "translateX(0px)";
+          if (cap) cap.style.transform = "translate(0px, 0px) rotate(0deg)";
+        }
+      }
+    });
+
+    function triggerPackRip() {
+      if (state.isRipping) return;
+      state.isRipping = true;
+      const idx = state.selectedPackIndex;
+      const packEl = document.getElementById(`foil-pack-${idx}`);
+      const slit = document.getElementById(`tear-slit-${idx}`);
+      if (slit) {
+        slit.style.transition = "width 0.16s ease-out";
+        slit.style.width = "100%";
+      }
+
+      playSound("rip");
+
+      if (packEl) {
+        packEl.classList.add("pack-ripping");
+        setTimeout(() => {
+          packEl.classList.add("pack-peeling");
+        }, 170);
+      }
+
+      setTimeout(() => {
+        state.isRipping = false;
+        enterCarouselStage();
+      }, 760);
+    }
+
+    function resetToPackStage() {
+      state.view = "packs";
+      document.getElementById("stage-carousel").classList.add("hidden");
+      document.getElementById("stage-carousel").classList.remove("flex");
+      document.getElementById("stage-packs").classList.remove("hidden");
+      document.getElementById("stage-packs").classList.add("flex");
+      renderPackStage();
+    }
+
+    /**
+     * =========================================================================
+     * STAGE 2: 3D CIRCULAR CAROUSEL & DOWNWARD DRAG-TO-HAND
+     * =========================================================================
+     */
+    function getCarouselStepDeg() {
+      // Uniform Validate-style 52-degree spacing across all packs
+      return 52;
+    }
+
+    function getCarouselRadius() {
+      return window.innerWidth < 640 ? 235 : 298;
+    }
+
+    function enterCarouselStage(packIdx = null) {
+      if (packIdx !== null) {
+        state.selectedPackIndex = packIdx;
+      }
+      state.view = "carousel";
+      state.activeCardIndex = 0;
+      state.carouselAngle = 0;
+
+      document.getElementById("stage-packs").classList.add("hidden");
+      document.getElementById("stage-packs").classList.remove("flex");
+      document.getElementById("stage-carousel").classList.remove("hidden");
+      document.getElementById("stage-carousel").classList.add("flex");
+
+      renderCarouselPhaseTabs();
+      buildCarouselCards();
+    }
+
+    function renderCarouselPhaseTabs() {
+      const tabsEl = document.getElementById("carousel-phase-tabs");
+      tabsEl.innerHTML = DECK_DATA.packs.map((pack, idx) => {
+        const isActive = idx === state.selectedPackIndex;
+        return `
+          <button onclick="enterCarouselStage(${idx})"
+            class="px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-display font-bold transition flex items-center gap-1.5 ${
+              isActive
+                ? "text-white shadow-sm"
+                : "bg-white/90 text-gray-700 border border-gray-200 hover:bg-white"
+            }"
+            style="${isActive ? `background-color:${pack.color}` : ""}">
+            ${getPhaseShapeSVG(pack.shape, isActive ? "#FFFFFF" : pack.color, 11, false)}
+            <span>${pack.name.replace(".", "")}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function buildCarouselCards() {
+      const pack = DECK_DATA.packs[state.selectedPackIndex];
+      const ring = document.getElementById("carousel-ring");
+      ring.style.setProperty("--active-phase-color", pack.color);
+
+      ring.innerHTML = pack.cards.map((card, i) => `
+        <div class="carousel-card-slot p-4 sm:p-5 flex flex-col justify-between"
+          data-card-idx="${i}">
+          <!-- Top Phase Header + Official NYS ITS Lockup -->
+          <div>
+            <div class="flex items-center justify-between gap-1.5 pb-2 border-b border-gray-200/80">
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${getPhaseShapeSVG(pack.shape, pack.color, 13, false)}
+                <span class="font-display font-bold text-xs" style="color: ${pack.color}">
+                  ${pack.name.replace(".", "")}<span style="color: ${pack.accentDot}">.</span>
+                </span>
+              </div>
+              <div class="flex items-center shrink-0">
+                ${getITSLockupSVG(19)}
+              </div>
+            </div>
+
+            <!-- Title + Custom Vector Illustration -->
+            <div class="flex items-start justify-between gap-2 pt-2.5 pb-2">
+              <h3 class="font-display font-extrabold text-lg sm:text-xl leading-tight tracking-tight" style="color: ${pack.color}">
+                ${formatCardTitle(card.title, pack.accentDot)}
+              </h3>
+              <div class="w-14 h-11 sm:w-16 sm:h-12 shrink-0">
+                ${getMethodIllustrationSVG(card.icon, pack.color, true)}
+              </div>
+            </div>
+
+            <!-- Tagline -->
+            <div class="py-2 border-y border-gray-200/80">
+              <p class="text-[11px] sm:text-xs font-semibold leading-snug" style="color: ${pack.color}">
+                ${card.subtitle}
+              </p>
+            </div>
+
+            <!-- Preview Snippet -->
+            <div class="pt-2.5">
+              <div class="text-[10px] font-bold text-gray-900 mb-0.5">How to get started</div>
+              <p class="text-[10px] sm:text-[11px] text-gray-600 leading-relaxed line-clamp-4">
+                ${card.howToStart}
+              </p>
+            </div>
+          </div>
+
+          <!-- Footer Emblem -->
+          <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
+            ${getNYSDesignMethodsLockupSVG(11)}
+          </div>
+        </div>
+      `).join("");
+
+      updateCarouselVisuals();
+    }
+
+    function normalizeAngle(deg) {
+      let a = deg % 360;
+      if (a > 180) a -= 360;
+      if (a < -180) a += 360;
+      return a;
+    }
+
+    function updateCarouselVisuals() {
+      const pack = DECK_DATA.packs[state.selectedPackIndex];
+      const total = pack.cards.length;
+      const step = getCarouselStepDeg();
+      const totalSpan = total * step;
+      const radius = getCarouselRadius();
+      const slots = document.querySelectorAll(".carousel-card-slot");
+
+      let closestIdx = 0;
+      let minAbsAngle = 999;
+
+      slots.forEach((slot, i) => {
+        // Wrap seamlessly around totalSpan so 4-, 5-, 7-, and 8-card packs all have identical 52-degree spacing with zero gaps
+        let wrapped = (((i * step) + state.carouselAngle) % totalSpan + totalSpan) % totalSpan;
+        if (wrapped > totalSpan / 2) wrapped -= totalSpan;
+        const absAngle = Math.abs(wrapped);
+
+        if (absAngle < minAbsAngle) {
+          minAbsAngle = absAngle;
+          closestIdx = i;
+        }
+
+        if (absAngle > 95) {
+          slot.style.visibility = "hidden";
+          slot.style.pointerEvents = "none";
+          slot.style.transform = `rotateY(${wrapped}deg) translateZ(${radius}px) scale(0.8)`;
+        } else {
+          const factor = 1 - (absAngle / 100);
+          const scale = 0.84 + factor * 0.16;
+          const brightness = 0.91 + factor * 0.09;
+          slot.style.visibility = "visible";
+          slot.style.opacity = "1";
+          slot.style.filter = slot.classList.contains("is-lifting") ? "brightness(0.92)" : `brightness(${brightness.toFixed(3)})`;
+          slot.style.pointerEvents = "auto";
+          slot.style.zIndex = Math.round(50 - absAngle);
+          slot.style.transform = `rotateY(${wrapped}deg) translateZ(${radius}px) scale(${scale.toFixed(3)})`;
+        }
+      });
+
+      if (closestIdx !== state.activeCardIndex) {
+        state.activeCardIndex = closestIdx;
+        playSound("tick");
+      }
+
+      slots.forEach((slot, i) => {
+        slot.classList.toggle("is-front", i === state.activeCardIndex && minAbsAngle < 20);
+      });
+
+      document.getElementById("carousel-counter").textContent = `${state.activeCardIndex + 1} / ${total}`;
+      updateCarouselHandButton();
+    }
+
+    function rotateCarouselBy(dir) {
+      if (carouselAnimFrame) cancelAnimationFrame(carouselAnimFrame);
+      const step = getCarouselStepDeg();
+      const targetAngle = Math.round((state.carouselAngle - dir * step) / step) * step;
+      animateCarouselTo(targetAngle);
+    }
+
+    function animateCarouselTo(targetAngle) {
+      if (carouselAnimFrame) cancelAnimationFrame(carouselAnimFrame);
+      function tick() {
+        const diff = targetAngle - state.carouselAngle;
+        if (Math.abs(diff) < 0.25) {
+          state.carouselAngle = targetAngle;
+          updateCarouselVisuals();
+          return;
+        }
+        state.carouselAngle += diff * 0.18;
+        updateCarouselVisuals();
+        carouselAnimFrame = requestAnimationFrame(tick);
+      }
+      carouselAnimFrame = requestAnimationFrame(tick);
+    }
+
+    // Carousel Spin + Downward Drag-to-Hand Pointer Logic
+    const carouselScene = document.getElementById("carousel-scene");
+
+    carouselScene.addEventListener("pointerdown", (e) => {
+      if (state.view !== "carousel") return;
+      if (carouselAnimFrame) cancelAnimationFrame(carouselAnimFrame);
+
+      const slotEl = e.target.closest(".carousel-card-slot");
+      gesture.mode = "carousel-pending";
+      gesture.startX = e.clientX;
+      gesture.startY = e.clientY;
+      gesture.lastX = e.clientX;
+      gesture.lastY = e.clientY;
+      gesture.carouselStartAngle = state.carouselAngle;
+      gesture.carouselVelocity = 0;
+      gesture.lastMoveTime = performance.now();
+      gesture.dragSlotEl = slotEl;
+
+      if (slotEl) {
+        const pack = DECK_DATA.packs[state.selectedPackIndex];
+        const idx = Number(slotEl.dataset.cardIdx);
+        gesture.dragCardObj = pack.cards[idx];
+        gesture.dragCardPackObj = pack;
+      } else {
+        gesture.dragCardObj = null;
+      }
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (gesture.mode === "carousel-pending") {
+        const dx = e.clientX - gesture.startX;
+        const dy = e.clientY - gesture.startY;
+        if (Math.hypot(dx, dy) < 8) return;
+
+        // Downward pull on a card initiates Drag-to-Hand
+        if (dy > 12 && Math.abs(dy) >= Math.abs(dx) * 0.75 && gesture.dragCardObj) {
+          gesture.mode = "drag-to-hand";
+          startFloatingCardDrag(e.clientX, e.clientY);
+        } else {
+          gesture.mode = "carousel-spin";
+        }
+      }
+
+      if (gesture.mode === "carousel-spin") {
+        const totalDx = e.clientX - gesture.startX;
+        const totalDy = e.clientY - gesture.startY;
+        // Allow transitioning to drag-to-hand if user pulls decidedly downward mid-gesture
+        if (totalDy > 34 && Math.abs(totalDx) < 32 && gesture.dragCardObj) {
+          gesture.mode = "drag-to-hand";
+          startFloatingCardDrag(e.clientX, e.clientY);
+          updateFloatingCardDrag(e.clientX, e.clientY);
+          return;
+        }
+
+        const now = performance.now();
+        const dt = Math.max(1, now - gesture.lastMoveTime);
+        const dx = e.clientX - gesture.lastX;
+        const sensitivity = window.innerWidth < 640 ? 0.34 : 0.28;
+
+        state.carouselAngle += dx * sensitivity;
+        gesture.carouselVelocity = (dx * sensitivity) / dt;
+        gesture.lastX = e.clientX;
+        gesture.lastMoveTime = now;
+        updateCarouselVisuals();
+      } else if (gesture.mode === "drag-to-hand") {
+        updateFloatingCardDrag(e.clientX, e.clientY);
+      }
+    });
+
+    window.addEventListener("pointerup", (e) => {
+      if (gesture.mode === "carousel-pending") {
+        const clickedSlot = gesture.dragSlotEl;
+        gesture.mode = null;
+
+        if (clickedSlot) {
+          const clickedIdx = Number(clickedSlot.dataset.cardIdx);
+          if (clickedIdx === state.activeCardIndex) {
+            openCardModal(clickedIdx);
+          } else {
+            const step = getCarouselStepDeg();
+            const targetAngle = -clickedIdx * step;
+            animateCarouselTo(targetAngle);
+          }
+        }
+      } else if (gesture.mode === "carousel-spin") {
+        gesture.mode = null;
+        const step = getCarouselStepDeg();
+        const projected = state.carouselAngle + gesture.carouselVelocity * 160;
+        const snapped = Math.round(projected / step) * step;
+        animateCarouselTo(snapped);
+      } else if (gesture.mode === "drag-to-hand") {
+        finishFloatingCardDrag();
+        gesture.mode = null;
+      }
+    });
+
+    // Mouse wheel support for spinning carousel
+    carouselScene.addEventListener("wheel", (e) => {
+      if (state.view !== "carousel") return;
+      e.preventDefault();
+      if (carouselAnimFrame) cancelAnimationFrame(carouselAnimFrame);
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      state.carouselAngle -= delta * 0.14;
+      updateCarouselVisuals();
+
+      clearTimeout(carouselScene._wheelSnap);
+      carouselScene._wheelSnap = setTimeout(() => {
+        const step = getCarouselStepDeg();
+        animateCarouselTo(Math.round(state.carouselAngle / step) * step);
+      }, 130);
+    }, { passive: false });
+
+    function startFloatingCardDrag(x, y) {
+      const ghost = document.getElementById("drag-ghost");
+      const card = gesture.dragCardObj;
+      const pack = gesture.dragCardPackObj;
+      if (!card || !pack) return;
+
+      if (gesture.dragSlotEl) {
+        gesture.dragSlotEl.classList.add("is-lifting");
+      }
+
+      ghost.classList.remove("hidden", "spring-back", "over-hand");
+      ghost.innerHTML = `
+        <div class="flex items-center justify-between pb-1.5 border-b border-gray-200 mb-2">
+          <div class="flex items-center gap-1.5">
+            ${getPhaseShapeSVG(pack.shape, pack.color, 12, false)}
+            <span class="font-display font-bold text-[11px]" style="color:${pack.color}">${pack.name}</span>
+          </div>
+          <span class="text-[9px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">+ Hand</span>
+        </div>
+        <div class="font-display font-extrabold text-sm leading-tight mb-1" style="color:${pack.color}">${card.title}</div>
+        <div class="text-[10px] text-gray-600 line-clamp-2">${card.subtitle}</div>
+      `;
+      ghost.style.left = `${x}px`;
+      ghost.style.top = `${y}px`;
+    }
+
+    function updateFloatingCardDrag(x, y) {
+      const ghost = document.getElementById("drag-ghost");
+      const drawer = document.getElementById("hand-drawer");
+      ghost.style.left = `${x}px`;
+      ghost.style.top = `${y}px`;
+
+      const dropThreshold = window.innerHeight - (state.handExpanded ? 235 : 115);
+      const isOver = y >= dropThreshold;
+      gesture.isOverHand = isOver;
+      ghost.classList.toggle("over-hand", isOver);
+      drawer.classList.toggle("drop-target-active", isOver);
+    }
+
+    function finishFloatingCardDrag() {
+      const ghost = document.getElementById("drag-ghost");
+      const drawer = document.getElementById("hand-drawer");
+      drawer.classList.remove("drop-target-active");
+
+      if (gesture.dragSlotEl) {
+        gesture.dragSlotEl.classList.remove("is-lifting");
+      }
+
+      if (gesture.isOverHand && gesture.dragCardObj && gesture.dragCardPackObj) {
+        addCardToHand(gesture.dragCardObj.id, gesture.dragCardPackObj.id);
+        ghost.classList.add("hidden");
+      } else {
+        ghost.classList.add("spring-back");
+        setTimeout(() => {
+          ghost.classList.add("hidden");
+          ghost.classList.remove("spring-back");
+        }, 320);
+      }
+      gesture.dragCardObj = null;
+      gesture.dragCardPackObj = null;
+      gesture.dragSlotEl = null;
+      gesture.isOverHand = false;
+    }
+
+    /**
+     * =========================================================================
+     * STAGE 3: ZOOMED-IN INTERACTIVE METHOD CARD MODAL
+     * =========================================================================
+     */
+    function openCardModal(cardIdx, packId = null) {
+      const targetPackId = packId || DECK_DATA.packs[state.selectedPackIndex].id;
+      const pack = DECK_DATA.packs.find((p) => p.id === targetPackId);
+      if (!pack || !pack.cards[cardIdx]) return;
+
+      state.modalPackId = pack.id;
+      state.modalCardIndex = cardIdx;
+
+      renderExpandedCard();
+      const modal = document.getElementById("card-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeCardModal() {
+      const modal = document.getElementById("card-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      state.modalCardIndex = null;
+    }
+
+    function stepModalCard(dir) {
+      const pack = DECK_DATA.packs.find((p) => p.id === state.modalPackId);
+      if (!pack) return;
+      const total = pack.cards.length;
+      state.modalCardIndex = (state.modalCardIndex + dir + total) % total;
+      playSound("tick");
+      renderExpandedCard();
+    }
+
+    function renderExpandedCard() {
+      const pack = DECK_DATA.packs.find((p) => p.id === state.modalPackId);
+      const card = pack.cards[state.modalCardIndex];
+      const inHand = state.hand.some((item) => item.cardId === card.id);
+
+      const handBtn = document.getElementById("modal-hand-btn");
+      if (inHand) {
+        handBtn.textContent = "Remove From Hand";
+        handBtn.className = "px-4 py-1.5 rounded-full text-xs font-bold shadow transition flex items-center gap-1.5 bg-red-50 text-red-700 border border-red-200 hover:bg-red-100";
+      } else {
+        handBtn.textContent = "+ Add to My Hand";
+        handBtn.className = "px-4 py-1.5 rounded-full text-xs font-bold shadow transition flex items-center gap-1.5 bg-white text-gray-900 hover:bg-gray-100";
+      }
+
+      const contentEl = document.getElementById("expanded-card-content");
+      contentEl.innerHTML = `
+        <!-- Top Phase Lockup + Official NYS ITS Chief Digital Office Lockup -->
+        <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-gray-300">
+          <div class="flex items-center gap-2 shrink-0">
+            ${getPhaseShapeSVG(pack.shape, pack.color, 18, false)}
+            <span class="font-display font-bold text-sm sm:text-base" style="color: ${pack.color}">
+              ${pack.name.replace(".", "")}<span style="color: ${pack.accentDot}">.</span>
+            </span>
+          </div>
+          <div class="shrink-0">
+            ${getITSLockupSVG(28)}
+          </div>
+        </div>
+
+        <!-- Title & Custom Vector Illustration -->
+        <div class="flex items-start justify-between gap-4 py-4">
+          <h2 class="font-display font-extrabold text-2xl sm:text-4xl leading-[1.08] tracking-tight" style="color: ${pack.color}">
+            ${formatCardTitle(card.title, pack.accentDot)}
+          </h2>
+          <div class="w-24 h-20 sm:w-32 sm:h-24 shrink-0">
+            ${getMethodIllustrationSVG(card.icon, pack.color, false)}
+          </div>
+        </div>
+
+        <!-- Subtitle -->
+        <div class="py-3.5 border-y border-gray-300">
+          <p class="text-sm sm:text-base font-semibold leading-snug" style="color: ${pack.color}">
+            ${card.subtitle}
+          </p>
+        </div>
+
+        <!-- Verbatim Sections -->
+        <div class="py-4 space-y-4 text-xs sm:text-sm leading-relaxed text-gray-800">
+          <div>
+            <h3 class="font-bold text-gray-900 mb-1">How to get started</h3>
+            <p>${card.howToStart}</p>
+          </div>
+          <div>
+            <h3 class="font-bold text-gray-900 mb-1">Why it works</h3>
+            <p>${card.whyItWorks}</p>
+          </div>
+          <div>
+            <h3 class="font-bold text-gray-900 mb-1">What to consider</h3>
+            <p>${card.whatToConsider}</p>
+          </div>
+        </div>
+
+        <!-- Footer Emblem -->
+        <div class="pt-3.5 border-t border-gray-300 flex items-center justify-between">
+          <div class="flex items-center">
+            ${getNYSDesignMethodsLockupSVG(15)}
+          </div>
+          <span class="text-[11px] font-semibold text-gray-400">
+            ${state.modalCardIndex + 1} of ${pack.cards.length}
+          </span>
+        </div>
+      `;
+    }
+
+    document.getElementById("card-modal").addEventListener("click", (e) => {
+      if (e.target.id === "card-modal") closeCardModal();
+    });
+
+    /**
+     * =========================================================================
+     * STAGE 4: COLLAPSIBLE "MY HAND" + DRAG-AND-DROP REORDER + PRINT EXPORT
+     * =========================================================================
+     */
+    function toggleHandDrawer(forceState = null) {
+      state.handExpanded = forceState !== null ? forceState : !state.handExpanded;
+      const drawer = document.getElementById("hand-drawer");
+      const label = document.getElementById("hand-toggle-label");
+      const chevron = document.getElementById("hand-chevron");
+
+      drawer.classList.toggle("is-collapsed", !state.handExpanded);
+      label.querySelector("span").textContent = state.handExpanded ? "Hide Hand" : "Show Hand";
+      chevron.style.transform = state.handExpanded ? "rotate(180deg)" : "rotate(0deg)";
+    }
+
+    // Collapse "My Hand" tray automatically when clicking/tapping outside of it
+    document.addEventListener("pointerdown", (e) => {
+      if (!state.handExpanded) return;
+      if (gesture.mode === "drag-to-hand") return;
+      const drawer = document.getElementById("hand-drawer");
+      if (
+        drawer &&
+        !drawer.contains(e.target) &&
+        !e.target.closest("#carousel-hand-toggle") &&
+        !e.target.closest("#modal-hand-btn")
+      ) {
+        toggleHandDrawer(false);
+      }
+    });
+
+    function addCardToHand(cardId, packId) {
+      const existingIdx = state.hand.findIndex((item) => item.cardId === cardId);
+      if (existingIdx !== -1) {
+        showToast("Already in My Hand");
+        toggleHandDrawer(true);
+        return;
+      }
+
+      const pack = DECK_DATA.packs.find((p) => p.id === packId);
+      const card = pack ? pack.cards.find((c) => c.id === cardId) : null;
+      if (!card) return;
+
+      state.hand.push({ cardId, packId });
+      playSound("deal");
+      showToast(`Added "${card.title.replace(".", "")}" to My Hand`);
+      renderHandDrawer();
+      updateCarouselHandButton();
+      if (state.modalCardIndex !== null) renderExpandedCard();
+    }
+
+    function removeCardFromHand(cardId) {
+      state.hand = state.hand.filter((item) => item.cardId !== cardId);
+      playSound("tick");
+      renderHandDrawer();
+      updateCarouselHandButton();
+      if (state.modalCardIndex !== null) renderExpandedCard();
+    }
+
+    function toggleFrontCardInHand() {
+      const pack = DECK_DATA.packs[state.selectedPackIndex];
+      const card = pack.cards[state.activeCardIndex];
+      const inHand = state.hand.some((item) => item.cardId === card.id);
+      if (inHand) {
+        removeCardFromHand(card.id);
+      } else {
+        addCardToHand(card.id, pack.id);
+      }
+    }
+
+    function toggleModalCardInHand() {
+      const pack = DECK_DATA.packs.find((p) => p.id === state.modalPackId);
+      const card = pack.cards[state.modalCardIndex];
+      const inHand = state.hand.some((item) => item.cardId === card.id);
+      if (inHand) {
+        removeCardFromHand(card.id);
+      } else {
+        addCardToHand(card.id, pack.id);
+      }
+    }
+
+    function updateCarouselHandButton() {
+      const btn = document.getElementById("carousel-hand-toggle");
+      const text = document.getElementById("carousel-hand-toggle-text");
+      if (!btn || !text) return;
+
+      const pack = DECK_DATA.packs[state.selectedPackIndex];
+      const card = pack.cards[state.activeCardIndex];
+      const inHand = state.hand.some((item) => item.cardId === card.id);
+
+      if (inHand) {
+        text.textContent = "Remove From Hand";
+        btn.className = "px-5 py-3 rounded-full bg-red-50 text-red-700 border border-red-200 font-display font-bold text-xs sm:text-sm shadow-md hover:bg-red-100 active:scale-95 transition flex items-center gap-1.5";
+      } else {
+        text.textContent = "+ Add to Hand";
+        btn.className = "px-5 py-3 rounded-full bg-white text-gray-900 border border-gray-300 font-display font-bold text-xs sm:text-sm shadow-md hover:bg-gray-50 active:scale-95 transition flex items-center gap-1.5";
+      }
+    }
+
+    function clearHand() {
+      state.hand = [];
+      playSound("tick");
+      showToast("Cleared My Hand");
+      renderHandDrawer();
+      updateCarouselHandButton();
+      if (state.modalCardIndex !== null) renderExpandedCard();
+    }
+
+    function renderHandDrawer() {
+      const container = document.getElementById("hand-cards-container");
+      const badge = document.getElementById("hand-count-badge");
+      const printBtn = document.getElementById("print-hand-btn");
+      const clearBtn = document.getElementById("clear-hand-btn");
+
+      badge.textContent = state.hand.length;
+      const hasCards = state.hand.length > 0;
+      printBtn.classList.toggle("hidden", !hasCards);
+      clearBtn.classList.toggle("hidden", !hasCards);
+
+      if (!hasCards) {
+        container.innerHTML = `
+          <div class="w-full rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50/80 flex flex-col items-center justify-center p-5 text-center">
+            <p class="text-xs sm:text-sm font-semibold text-gray-600">Your project hand is currently empty</p>
+            <p class="text-[11px] text-gray-400 mt-1">Rip any phase pack and drag cards down here (or tap "+ Add to Hand") to build your custom sequence.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.hand.map((item, idx) => {
+        const pack = DECK_DATA.packs.find((p) => p.id === item.packId);
+        const card = pack.cards.find((c) => c.id === item.cardId);
+        const cardIndexInPack = pack.cards.findIndex((c) => c.id === item.cardId);
+
+        return `
+          <div class="hand-card-item shrink-0 w-44 sm:w-52 rounded-2xl bg-white border border-gray-200/90 shadow-sm hover:shadow-md p-3 flex flex-col justify-between relative group select-none"
+            data-hand-idx="${idx}"
+            onpointerdown="startHandCardReorder(event, ${idx})">
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1.5">
+                <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full text-white" style="background:${pack.color}">
+                  ${idx + 1}. ${pack.name.replace(".", "")}
+                </span>
+                <button onclick="removeCardFromHand('${card.id}')" title="Remove card" class="p-1 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              </div>
+              <button onclick="openCardModal(${cardIndexInPack}, '${pack.id}')" class="text-left font-display font-bold text-xs sm:text-sm leading-snug text-gray-900 hover:underline line-clamp-2">
+                ${card.title}
+              </button>
+            </div>
+
+            <div class="mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-between text-[10px] font-semibold text-gray-400">
+              <span class="inline-flex items-center gap-1">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/></svg>
+                Drag to reorder
+              </span>
+              <button onclick="openCardModal(${cardIndexInPack}, '${pack.id}')" class="font-bold hover:underline" style="color:${pack.color}">Read</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Drag-and-Drop Reorder inside My Hand with Live Grabbed Card Ghost
+    function startHandCardReorder(e, fromIdx) {
+      if (e.target.closest("button")) return;
+      gesture.mode = "hand-reorder";
+      gesture.reorderFromIdx = fromIdx;
+      gesture.reorderOverIdx = fromIdx;
+      gesture.startX = e.clientX;
+      gesture.startY = e.clientY;
+      gesture.reorderDragging = false;
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      if (gesture.mode !== "hand-reorder") return;
+      const items = Array.from(document.querySelectorAll(".hand-card-item"));
+      const sourceEl = items[gesture.reorderFromIdx];
+      if (!sourceEl) return;
+
+      if (!gesture.reorderDragging) {
+        if (Math.hypot(e.clientX - gesture.startX, e.clientY - gesture.startY) < 6) return;
+        gesture.reorderDragging = true;
+        sourceEl.classList.add("is-reordering");
+
+        const rect = sourceEl.getBoundingClientRect();
+        const ghost = sourceEl.cloneNode(true);
+        ghost.classList.remove("is-reordering", "hand-card-item");
+        ghost.classList.add("hand-drag-ghost");
+        ghost.style.width = `${rect.width}px`;
+        ghost.style.height = `${rect.height}px`;
+        ghost.style.left = `${e.clientX}px`;
+        ghost.style.top = `${e.clientY}px`;
+        document.body.appendChild(ghost);
+        gesture.reorderGhostEl = ghost;
+      }
+
+      if (gesture.reorderGhostEl) {
+        gesture.reorderGhostEl.style.left = `${e.clientX}px`;
+        gesture.reorderGhostEl.style.top = `${e.clientY}px`;
+      }
+
+      let targetIdx = gesture.reorderOverIdx;
+      items.forEach((el, idx) => {
+        const rect = el.getBoundingClientRect();
+        const midX = rect.left + rect.width / 2;
+        if (e.clientX >= rect.left && e.clientX <= rect.right) {
+          targetIdx = idx;
+        } else if (idx === 0 && e.clientX < midX) {
+          targetIdx = 0;
+        } else if (idx === items.length - 1 && e.clientX > midX) {
+          targetIdx = items.length - 1;
+        }
+      });
+
+      gesture.reorderOverIdx = targetIdx;
+      items.forEach((el, idx) => {
+        el.classList.toggle("is-drop-target", idx === targetIdx && idx !== gesture.reorderFromIdx);
+      });
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (gesture.mode !== "hand-reorder") return;
+      const from = gesture.reorderFromIdx;
+      const to = gesture.reorderOverIdx;
+      const wasDragging = gesture.reorderDragging;
+
+      if (gesture.reorderGhostEl) {
+        gesture.reorderGhostEl.remove();
+        gesture.reorderGhostEl = null;
+      }
+      gesture.mode = null;
+      gesture.reorderDragging = false;
+
+      if (wasDragging && from !== null && to !== null && from !== to) {
+        const [moved] = state.hand.splice(from, 1);
+        state.hand.splice(to, 0, moved);
+        playSound("tick");
+      }
+      renderHandDrawer();
+    });
+
+    /**
+     * =========================================================================
+     * PRINTABLE 3.5" x 5" PHYSICAL CARDS EXPORT
+     * =========================================================================
+     */
+    function buildPrintableCardsMarkup() {
+      return state.hand.map((item) => {
+        const pack = DECK_DATA.packs.find((p) => p.id === item.packId);
+        const card = pack.cards.find((c) => c.id === item.cardId);
+
+        return `
+          <article class="print-physical-card" style="width:3.5in;height:5in;border:1pt dashed #9CA3AF;border-radius:0.18in;padding:0.22in 0.24in;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;background:#FFFFFF;page-break-inside:avoid;break-inside:avoid;box-shadow:0 4px 16px rgba(15,23,42,0.08);">
+            <div>
+              <!-- Header -->
+              <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:6pt;border-bottom:0.75pt solid #D1D5DB;">
+                <div style="display:flex;align-items:center;gap:5pt;">
+                  ${getPhaseShapeSVG(pack.shape, pack.color, 13, false)}
+                  <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:10pt;color:${pack.color};">
+                    ${pack.name.replace(".", "")}<span style="color:${pack.accentDot}">.</span>
+                  </span>
+                </div>
+                <div style="flex-shrink:0;">
+                  ${getITSLockupSVG(19)}
+                </div>
+              </div>
+
+              <!-- Title + Graphic -->
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8pt;padding:8pt 0;">
+                <h2 style="margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:15pt;line-height:1.08;color:${pack.color};">
+                  ${formatCardTitle(card.title, pack.accentDot)}
+                </h2>
+                <div style="width:52pt;height:42pt;flex-shrink:0;">
+                  ${getMethodIllustrationSVG(card.icon, pack.color, true)}
+                </div>
+              </div>
+
+              <!-- Subtitle -->
+              <div style="padding:6pt 0;border-top:0.75pt solid #D1D5DB;border-bottom:0.75pt solid #D1D5DB;">
+                <p style="margin:0;font-size:8.5pt;font-weight:600;line-height:1.25;color:${pack.color};">
+                  ${card.subtitle}
+                </p>
+              </div>
+
+              <!-- Body Sections -->
+              <div style="padding-top:7pt;font-size:6.8pt;line-height:1.32;color:#1F2937;">
+                <div style="margin-bottom:5pt;">
+                  <strong style="display:block;color:#111827;">How to get started</strong>
+                  <span>${card.howToStart}</span>
+                </div>
+                <div style="margin-bottom:5pt;">
+                  <strong style="display:block;color:#111827;">Why it works</strong>
+                  <span>${card.whyItWorks}</span>
+                </div>
+                <div>
+                  <strong style="display:block;color:#111827;">What to consider</strong>
+                  <span>${card.whatToConsider}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div style="padding-top:5pt;border-top:0.75pt solid #D1D5DB;display:flex;align-items:center;justify-content:flex-start;">
+              <div style="display:flex;align-items:center;">
+                ${getNYSDesignMethodsLockupSVG(10)}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openPrintPreviewModal() {
+      if (state.hand.length === 0) return;
+      const cardsHTML = buildPrintableCardsMarkup();
+      const sheetHTML = `<div class="print-grid" style="display:grid;grid-template-columns:repeat(auto-fit, 3.5in);gap:0.25in;justify-content:center;width:100%;">${cardsHTML}</div>`;
+
+      document.getElementById("print-sheet-container").innerHTML = sheetHTML;
+      document.getElementById("print-preview-body").innerHTML = sheetHTML;
+
+      const modal = document.getElementById("print-preview-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closePrintPreviewModal() {
+      const modal = document.getElementById("print-preview-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function triggerNativePrint() {
+      try {
+        window.print();
+      } catch (e) {
+        openStandalonePrintTab();
+      }
+    }
+
+    function openStandalonePrintTab() {
+      if (state.hand.length === 0) return;
+      const cardsHTML = buildPrintableCardsMarkup();
+      const docHTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NYS Design Methods — Printable Cards (3.5" x 5")</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    @page { size: letter portrait; margin: 0.35in; }
+    body { font-family: 'Inter', sans-serif; margin: 0; padding: 0.25in; background: #F3F4F6; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .toolbar { max-width: 7.5in; margin: 0 auto 16px auto; background: #111827; color: #fff; padding: 10px 16px; border-radius: 999px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+    .toolbar button { background: #2563EB; color: #fff; border: none; padding: 7px 16px; border-radius: 999px; font-weight: 700; cursor: pointer; }
+    .print-grid { display: grid; grid-template-columns: repeat(2, 3.5in); gap: 0.25in; justify-content: center; }
+    .print-physical-card { box-shadow: none !important; }
+    @media print {
+      body { background: #FFFFFF; padding: 0; }
+      .toolbar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span><strong>NYS Design Methods</strong> — 3.5" × 5" Cut-Out Sheet (${state.hand.length} Card${state.hand.length === 1 ? "" : "s"})</span>
+    <button onclick="window.print()">Print / Save as PDF</button>
+  </div>
+  <div class="print-grid">${cardsHTML}</div>
+  <script>window.onload = function() { setTimeout(function() { window.print(); }, 350); };<\/script>
+</body>
+</html>`;
+
+      const blob = new Blob([docHTML], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
+      const win = window.open(url, "_blank");
+      if (!win) {
+        showToast("Allow pop-ups or press Ctrl/Cmd + P to print");
+      }
+    }
+
+    document.getElementById("print-preview-modal").addEventListener("click", (e) => {
+      if (e.target.id === "print-preview-modal") closePrintPreviewModal();
+    });
+
+    /**
+     * =========================================================================
+     * METHOD RESOURCES MODAL
+     * =========================================================================
+     */
+    function openResourcesModal() {
+      const body = document.getElementById("reference-modal-body");
+      body.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-300">
+          <div class="flex items-center gap-2.5">
+            <span class="w-3.5 h-3.5 rounded-full bg-gray-900 inline-block"></span>
+            <h2 class="font-display font-extrabold text-xl sm:text-2xl text-gray-900">
+              Method Resources<span class="text-[#2E7BBF]">.</span>
+            </h2>
+          </div>
+          <div class="flex items-center gap-4 text-[11px] font-semibold text-gray-600">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 bg-amber-400 inline-block rounded-[2px]"></span> Workshop Activity
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 bg-slate-800 inline-block rounded-full"></span> Resource Available
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 py-5">
+          ${DECK_DATA.packs.map((pack) => `
+            <div>
+              <div class="flex items-center gap-2 pb-2 mb-2.5 border-b-2" style="border-color:${pack.color}">
+                ${getPhaseShapeSVG(pack.shape, pack.color, 16, false)}
+                <h3 class="font-display font-extrabold text-base" style="color:${pack.color}">
+                  ${pack.name.replace(".", "")}<span style="color:${pack.accentDot}">.</span>
+                </h3>
+              </div>
+              <ul class="space-y-1.5">
+                ${pack.cards.map((card, idx) => `
+                  <li class="flex items-center justify-between gap-2 text-xs">
+                    <button onclick="closeResourcesModal(); openCardModal(${idx}, '${pack.id}')" class="text-left font-medium text-gray-800 hover:underline flex items-center gap-1.5">
+                      <span>${card.title.replace(/\.+$/, "")}</span>
+                      ${card.workshop ? `<span class="w-2 h-2 bg-amber-400 inline-block rounded-[2px] shrink-0" title="Workshop Activity"></span>` : ""}
+                      ${card.resource ? `<span class="w-2 h-2 bg-slate-800 inline-block rounded-full shrink-0" title="Resource Available"></span>` : ""}
+                    </button>
+                    <button onclick="addCardToHand('${card.id}', '${pack.id}')" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 shrink-0">
+                      + Hand
+                    </button>
+                  </li>
+                `).join("")}
+              </ul>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="pt-4 border-t border-gray-300 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center">
+            ${getNYSDesignMethodsLockupSVG(16)}
+          </div>
+          <span class="text-xs font-bold text-gray-500 underline">${DECK_DATA.url}</span>
+        </div>
+      `;
+
+      const modal = document.getElementById("reference-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeResourcesModal() {
+      const modal = document.getElementById("reference-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.getElementById("reference-modal").addEventListener("click", (e) => {
+      if (e.target.id === "reference-modal") closeResourcesModal();
+    });
+
+    /**
+     * =========================================================================
+     * KEYBOARD SHORTCUTS & INITIALIZATION
+     * =========================================================================
+     */
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (state.modalCardIndex !== null) closeCardModal();
+        else if (!document.getElementById("welcome-modal").classList.contains("hidden")) closeWelcomeModal();
+        else closeResourcesModal();
+        return;
+      }
+
+      if (state.modalCardIndex !== null) {
+        if (e.key === "ArrowLeft") stepModalCard(-1);
+        if (e.key === "ArrowRight") stepModalCard(1);
+        return;
+      }
+
+      if (state.view === "packs") {
+        if (e.key === "ArrowLeft") selectPack(state.selectedPackIndex - 1);
+        if (e.key === "ArrowRight") selectPack(state.selectedPackIndex + 1);
+        if (e.key === "Enter") triggerPackRip();
+      } else if (state.view === "carousel") {
+        if (e.key === "ArrowLeft") rotateCarouselBy(-1);
+        if (e.key === "ArrowRight") rotateCarouselBy(1);
+        if (e.key === "Enter") openCardModal(state.activeCardIndex);
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.view === "packs") renderPackStage();
+      if (state.view === "carousel") buildCarouselCards();
+    });
+
+    window.onload = function () {
+      document.getElementById("header-emblem").innerHTML = getNYSDesignMethodsLockupSVG(24);
+      document.getElementById("hand-drawer-icon").innerHTML = getHandHoldingCardsSVG(19);
+      renderWelcomeModal();
+      renderPackStage();
+      renderHandDrawer();
+    };
+  </script>
+</body>
+</html>
