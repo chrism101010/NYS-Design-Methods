@@ -164,7 +164,31 @@
       font-weight: 800;
       color: #FFFFFF;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
-      will-change: transform;
+      will-change: transform, opacity;
+      overflow: hidden;
+    }
+
+    /* Shimmer sweep to draw attention to the pull handle */
+    .tear-pull-handle::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -60%;
+      width: 50%;
+      pointer-events: none;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,0.75), transparent);
+      transform: skewX(-20deg);
+      animation: tearHandleShimmer 2s ease-in-out infinite;
+    }
+    .tear-pull-handle.pulling::after { animation: none; opacity: 0; }
+
+    @keyframes tearHandleShimmer {
+      0% { left: -60%; }
+      60%, 100% { left: 130%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tear-pull-handle::after { animation: none; opacity: 0; }
     }
 
     /* Holographic & Glossy Foil Reflection Overlay */
@@ -1984,7 +2008,7 @@
               <!-- Top Tearable Foil Cap with Bidirectional Pull-Tab Animation -->
               <div id="pack-top-cap-${i}" class="pack-top-cap">
                 <div class="foil-crimp-top"></div>
-                <div class="tear-strip-zone justify-end"
+                <div class="tear-strip-zone justify-center"
                   onpointerdown="startTearDrag(event, ${i})">
                   <div id="tear-slit-${i}" class="tear-slit-glow"></div>
                   <span id="tear-handle-${i}" class="tear-pull-handle" style="background:${pack.color}">
@@ -2134,8 +2158,13 @@
           slit.style.width = `${progress * 100}%`;
         }
         if (handle) {
-          const maxTravel = width * 0.42;
-          handle.style.transform = `translateX(${dir * progress * maxTravel}px)`;
+          // Handle slides from center all the way to the edge by the time the rip triggers, fading as it goes
+          const zoneEl = handle.parentElement;
+          const edgeTravel = Math.max(0, (zoneEl.clientWidth - handle.offsetWidth) / 2 - 4);
+          const t = Math.min(1, progress / 0.85);
+          handle.classList.add("pulling");
+          handle.style.transform = `translateX(${dir * t * edgeTravel}px)`;
+          handle.style.opacity = String(Math.max(0, 1 - t));
         }
         if (cap) {
           cap.style.transformOrigin = dir === 1 ? "right bottom" : "left bottom";
@@ -2202,7 +2231,11 @@
           const handle = document.getElementById(`tear-handle-${idx}`);
           const cap = document.getElementById(`pack-top-cap-${idx}`);
           if (slit) slit.style.width = "0%";
-          if (handle) handle.style.transform = "translateX(0px)";
+          if (handle) {
+            handle.style.transform = "translateX(0px)";
+            handle.style.opacity = "";
+            handle.classList.remove("pulling");
+          }
           if (cap) cap.style.transform = "translate(0px, 0px) rotate(0deg)";
           const packEl = document.getElementById(`foil-pack-${idx}`);
           if (packEl) {
