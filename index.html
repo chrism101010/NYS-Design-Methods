@@ -148,7 +148,12 @@
       bottom: 0;
       width: 0%;
       pointer-events: none;
-      background: linear-gradient(90deg, rgba(255,255,255,0.95), rgba(254,240,138,0.85), rgba(255,255,255,1));
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.95),
+        color-mix(in srgb, var(--tear-color, #2E7BBF) 38%, white),
+        rgba(255, 255, 255, 1)
+      );
       box-shadow: 0 0 14px rgba(255, 255, 255, 0.95);
     }
 
@@ -157,14 +162,41 @@
       z-index: 5;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 3px 8px;
+      justify-content: center;
+      text-align: center;
+      line-height: 1;
+      gap: 5px;
+      padding: 5px 10px;
       border-radius: 6px;
       font-size: 10px;
       font-weight: 800;
       color: #FFFFFF;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
-      will-change: transform;
+      will-change: transform, opacity;
+      overflow: hidden;
+    }
+
+    /* Shimmer sweep to draw attention to the pull handle */
+    .tear-pull-handle::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -60%;
+      width: 50%;
+      pointer-events: none;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,0.3), transparent);
+      transform: skewX(-20deg);
+      animation: tearHandleShimmer 2s ease-in-out infinite;
+    }
+    .tear-pull-handle.pulling::after { animation: none; opacity: 0; }
+
+    @keyframes tearHandleShimmer {
+      0% { left: -60%; }
+      60%, 100% { left: 130%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tear-pull-handle::after { animation: none; opacity: 0; }
     }
 
     /* Holographic & Glossy Foil Reflection Overlay */
@@ -1986,9 +2018,9 @@
                 <div class="foil-crimp-top"></div>
                 <div class="tear-strip-zone justify-end"
                   onpointerdown="startTearDrag(event, ${i})">
-                  <div id="tear-slit-${i}" class="tear-slit-glow"></div>
+                  <div id="tear-slit-${i}" class="tear-slit-glow" style="--tear-color:${pack.color}"></div>
                   <span id="tear-handle-${i}" class="tear-pull-handle" style="background:${pack.color}">
-                    ← PULL →
+                    <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex:none"><path d="M13 5H1.5M5.5 1L1.5 5l4 4"/></svg><span style="display:block;line-height:1">PULL</span>
                   </span>
                 </div>
               </div>
@@ -2039,15 +2071,31 @@
       }).join("");
     }
 
+    function getPackSpreadX() {
+      return window.innerWidth < 640 ? 286 : 334;
+    }
+
+    // Soft rubber-band past the first/last pack
+    function clampPackPos(pos) {
+      const max = DECK_DATA.packs.length - 1;
+      if (pos < 0) return pos * 0.35;
+      if (pos > max) return max + (pos - max) * 0.35;
+      return pos;
+    }
+
     function updatePackTransformsLive(dragPx) {
+      applyPackPosition(state.selectedPackIndex - dragPx / getPackSpreadX());
+    }
+
+    // pos is a continuous (fractional) pack index; used for drag + momentum settle
+    function applyPackPosition(pos) {
       const wrappers = document.querySelectorAll(".foil-pack-wrapper");
-      const isMobile = window.innerWidth < 640;
-      const spreadX = isMobile ? 286 : 334;
-      const dragDeltaIdx = dragPx / spreadX;
+      const spreadX = getPackSpreadX();
+      gesture.packPos = pos;
 
       wrappers.forEach((el, i) => {
         el.classList.add("is-dragging");
-        const offset = (i - state.selectedPackIndex) + dragDeltaIdx;
+        const offset = i - pos;
         const absOffset = Math.abs(offset);
         const translateX = offset * spreadX;
         const translateZ = -absOffset * 95;
@@ -2058,6 +2106,24 @@
         el.style.opacity = opacity;
         el.style.zIndex = Math.round(20 - absOffset);
       });
+    }
+
+    let packAnimFrame = null;
+    function animatePacksTo(target) {
+      if (packAnimFrame) cancelAnimationFrame(packAnimFrame);
+      function finish() {
+        packAnimFrame = null;
+        if (target !== state.selectedPackIndex) playSound("tick");
+        state.selectedPackIndex = target;
+        renderPackStage();
+      }
+      function tick() {
+        const diff = target - gesture.packPos;
+        if (Math.abs(diff) < 0.004) return finish();
+        applyPackPosition(gesture.packPos + diff * 0.18);
+        packAnimFrame = requestAnimationFrame(tick);
+      }
+      packAnimFrame = requestAnimationFrame(tick);
     }
 
     function selectPack(idx) {
@@ -2089,6 +2155,10 @@
       gesture.startX = e.clientX;
       gesture.startY = e.clientY;
       gesture.packDragOffset = 0;
+      gesture.packLastX = e.clientX;
+      gesture.packLastTime = performance.now();
+      gesture.packVelocity = 0;
+      if (packAnimFrame) { cancelAnimationFrame(packAnimFrame); packAnimFrame = null; }
     });
 
     function startTearDrag(e, packIdx) {
@@ -2107,8 +2177,14 @@
 
     window.addEventListener("pointermove", (e) => {
       if (gesture.mode === "pack-swipe") {
+        const now = performance.now();
+        const dt = Math.max(1, now - gesture.packLastTime);
+        const stepDx = e.clientX - gesture.packLastX;
         gesture.packDragOffset = e.clientX - gesture.startX;
-        updatePackTransformsLive(gesture.packDragOffset);
+        gesture.packVelocity = -(stepDx / getPackSpreadX()) / dt; // pack-index units per ms
+        gesture.packLastX = e.clientX;
+        gesture.packLastTime = now;
+        applyPackPosition(clampPackPos(state.selectedPackIndex - gesture.packDragOffset / getPackSpreadX()));
       } else if (gesture.mode === "tear-strip") {
         const idx = gesture.tearPackIdx;
         const packEl = document.getElementById(`foil-pack-${idx}`);
@@ -2134,8 +2210,13 @@
           slit.style.width = `${progress * 100}%`;
         }
         if (handle) {
-          const maxTravel = width * 0.42;
-          handle.style.transform = `translateX(${dir * progress * maxTravel}px)`;
+          // Handle slides from the right side all the way across to the left edge by the time the rip triggers, fading as it goes
+          const zoneEl = handle.parentElement;
+          const edgeTravel = Math.max(0, zoneEl.clientWidth - handle.offsetWidth - 20);
+          const t = Math.min(1, progress / 0.85);
+          handle.classList.add("pulling");
+          handle.style.transform = `translateX(${-t * edgeTravel}px)`;
+          handle.style.opacity = String(Math.max(0, 1 - t));
         }
         if (cap) {
           cap.style.transformOrigin = dir === 1 ? "right bottom" : "left bottom";
@@ -2183,13 +2264,12 @@
           return;
         }
 
-        if (dx < -48 && state.selectedPackIndex < DECK_DATA.packs.length - 1) {
-          selectPack(state.selectedPackIndex + 1);
-        } else if (dx > 48 && state.selectedPackIndex > 0) {
-          selectPack(state.selectedPackIndex - 1);
-        } else {
-          renderPackStage();
-        }
+        // Flick-aware snap, same feel as the card carousel
+        const maxIdx = DECK_DATA.packs.length - 1;
+        const pos = gesture.packPos != null ? gesture.packPos : state.selectedPackIndex;
+        const projected = pos + gesture.packVelocity * 160;
+        const target = Math.max(0, Math.min(maxIdx, Math.round(projected)));
+        animatePacksTo(target);
       } else if (gesture.mode === "tear-strip") {
         const idx = gesture.tearPackIdx;
         const progress = gesture.tearProgress;
@@ -2202,7 +2282,11 @@
           const handle = document.getElementById(`tear-handle-${idx}`);
           const cap = document.getElementById(`pack-top-cap-${idx}`);
           if (slit) slit.style.width = "0%";
-          if (handle) handle.style.transform = "translateX(0px)";
+          if (handle) {
+            handle.style.transform = "translateX(0px)";
+            handle.style.opacity = "";
+            handle.classList.remove("pulling");
+          }
           if (cap) cap.style.transform = "translate(0px, 0px) rotate(0deg)";
           const packEl = document.getElementById(`foil-pack-${idx}`);
           if (packEl) {
