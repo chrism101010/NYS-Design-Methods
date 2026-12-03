@@ -453,6 +453,22 @@
       box-shadow: 0 -16px 44px rgba(16, 185, 129, 0.34);
       background-color: rgba(236, 253, 245, 0.99);
     }
+    .hand-drawer.is-collapsed.pull-near {
+      transform: translateY(calc(100% - 82px));
+    }
+    .hand-drawer.pull-near #hand-drawer-icon {
+      animation: handIconSuck 0.55s ease-in-out infinite;
+      background: #10B981;
+    }
+    @keyframes handIconSuck {
+      0%, 100% { transform: scale(1.1) rotate(0deg); }
+      50% { transform: scale(1.35) rotate(-8deg); }
+    }
+    .drag-ghost-card.sucked-in {
+      transition: left 0.28s cubic-bezier(0.5, 0, 0.9, 0.4), top 0.28s cubic-bezier(0.5, 0, 0.9, 0.4), transform 0.28s cubic-bezier(0.5, 0, 0.9, 0.4), opacity 0.28s ease;
+      opacity: 0;
+      transform: translate(-50%, -50%) rotate(0deg) scale(0.08) !important;
+    }
     @keyframes handDockPulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.015); }
@@ -2761,7 +2777,8 @@
         gesture.dragSlotEl.classList.add("is-lifting");
       }
 
-      ghost.classList.remove("hidden", "spring-back", "over-hand");
+      ghost.classList.remove("hidden", "spring-back", "over-hand", "sucked-in");
+      ghost.style.transform = "";
       ghost.innerHTML = `
         <div class="flex items-center justify-between pb-1.5 border-b border-gray-200 mb-2">
           <div class="flex items-center gap-1.5">
@@ -2782,20 +2799,32 @@
     function updateFloatingCardDrag(x, y) {
       const ghost = document.getElementById("drag-ghost");
       const drawer = document.getElementById("hand-drawer");
-      ghost.style.left = `${x}px`;
-      ghost.style.top = `${y}px`;
 
       const dropThreshold = window.innerHeight - (state.handExpanded ? 235 : 115);
+      const nearStart = dropThreshold - 230;
+      const raw = Math.max(0, Math.min(1, (y - nearStart) / (dropThreshold - nearStart)));
+      const t = raw * raw; // ease-in: pull strengthens as the card nears
       const isOver = y >= dropThreshold;
       gesture.isOverHand = isOver;
+
+      // Magnetic pull toward the dock's icon/center
+      const targetX = window.innerWidth / 2;
+      const targetY = window.innerHeight - 40;
+      ghost.style.left = `${x + (targetX - x) * t * 0.4}px`;
+      ghost.style.top = `${y + (targetY - y) * t * 0.3}px`;
+      ghost.style.transform = t > 0
+        ? `translate(-50%, -50%) rotate(${-3 * (1 - t)}deg) scale(${(0.96 - 0.36 * t).toFixed(3)})`
+        : "";
       ghost.classList.toggle("over-hand", isOver);
       drawer.classList.add("drop-target-active");
+      drawer.classList.toggle("pull-near", raw > 0.15);
     }
 
     function finishFloatingCardDrag() {
       const ghost = document.getElementById("drag-ghost");
       const drawer = document.getElementById("hand-drawer");
-      drawer.classList.remove("drop-target-active");
+      drawer.classList.remove("drop-target-active", "pull-near");
+      ghost.style.transform = "";
 
       if (gesture.dragSlotEl) {
         gesture.dragSlotEl.classList.remove("is-lifting");
@@ -2803,7 +2832,14 @@
 
       if (gesture.isOverHand && gesture.dragCardObj && gesture.dragCardPackObj) {
         addCardToHand(gesture.dragCardObj.id, gesture.dragCardPackObj.id);
-        ghost.classList.add("hidden");
+        // Suck the card into the dock before hiding it
+        ghost.style.left = `${window.innerWidth / 2}px`;
+        ghost.style.top = `${window.innerHeight - 30}px`;
+        ghost.classList.add("sucked-in");
+        setTimeout(() => {
+          ghost.classList.add("hidden");
+          ghost.classList.remove("sucked-in");
+        }, 300);
       } else {
         ghost.classList.add("spring-back");
         setTimeout(() => {
