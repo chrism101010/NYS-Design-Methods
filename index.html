@@ -157,6 +157,8 @@
       z-index: 5;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      text-align: center;
       gap: 4px;
       padding: 3px 8px;
       border-radius: 6px;
@@ -177,7 +179,7 @@
       left: -60%;
       width: 50%;
       pointer-events: none;
-      background: linear-gradient(100deg, transparent, rgba(255,255,255,0.75), transparent);
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,0.3), transparent);
       transform: skewX(-20deg);
       animation: tearHandleShimmer 2s ease-in-out infinite;
     }
@@ -2008,11 +2010,11 @@
               <!-- Top Tearable Foil Cap with Bidirectional Pull-Tab Animation -->
               <div id="pack-top-cap-${i}" class="pack-top-cap">
                 <div class="foil-crimp-top"></div>
-                <div class="tear-strip-zone justify-center"
+                <div class="tear-strip-zone justify-end"
                   onpointerdown="startTearDrag(event, ${i})">
                   <div id="tear-slit-${i}" class="tear-slit-glow"></div>
                   <span id="tear-handle-${i}" class="tear-pull-handle" style="background:${pack.color}">
-                    ← PULL →
+                    ← PULL
                   </span>
                 </div>
               </div>
@@ -2158,12 +2160,12 @@
           slit.style.width = `${progress * 100}%`;
         }
         if (handle) {
-          // Handle slides from center all the way to the edge by the time the rip triggers, fading as it goes
+          // Handle slides from the right side all the way across to the left edge by the time the rip triggers, fading as it goes
           const zoneEl = handle.parentElement;
-          const edgeTravel = Math.max(0, (zoneEl.clientWidth - handle.offsetWidth) / 2 - 4);
+          const edgeTravel = Math.max(0, zoneEl.clientWidth - handle.offsetWidth - 20);
           const t = Math.min(1, progress / 0.85);
           handle.classList.add("pulling");
-          handle.style.transform = `translateX(${dir * t * edgeTravel}px)`;
+          handle.style.transform = `translateX(${-t * edgeTravel}px)`;
           handle.style.opacity = String(Math.max(0, 1 - t));
         }
         if (cap) {
