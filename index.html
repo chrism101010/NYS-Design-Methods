@@ -453,6 +453,20 @@
       box-shadow: 0 -16px 44px rgba(16, 185, 129, 0.34);
       background-color: rgba(236, 253, 245, 0.99);
     }
+    .hand-drawer.is-collapsed.pull-near {
+      transform: translateY(calc(100% - 64px));
+    }
+    .hand-drawer #hand-drawer-icon {
+      transition: background-color 0.25s ease;
+    }
+    .hand-drawer.pull-near #hand-drawer-icon {
+      background: #10B981;
+    }
+    .drag-ghost-card.sucked-in {
+      transition: left 0.22s ease-out, top 0.22s ease-out, transform 0.22s ease-out, opacity 0.22s ease;
+      opacity: 0;
+      transform: translate(-50%, -50%) rotate(0deg) scale(0.5) !important;
+    }
     @keyframes handDockPulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.015); }
@@ -471,26 +485,41 @@
       cursor: grabbing;
     }
     .hand-card-item.is-reordering {
-      opacity: 0.28;
-      border: 2px dashed #9CA3AF;
+      opacity: 0.3;
+      border-style: dashed;
+      border-color: #9CA3AF;
       background: #F9FAFB;
       box-shadow: none;
-      transform: scale(0.97);
     }
-    .hand-card-item.is-drop-target {
-      border-color: #2563EB;
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
-    }
-    .hand-drag-ghost {
-      position: fixed;
-      z-index: 80;
+    .hand-card-item.is-reordering > * { opacity: 0.45; }
+    .hand-card-item.is-settling { transition: none !important; }
+    body > .hand-drag-ghost {
+      position: fixed !important;
+      left: 0 !important;
+      top: 0 !important;
+      margin: 0 !important;
+      z-index: 200 !important;
+      opacity: 1 !important;
+      display: flex !important;
       pointer-events: none;
       border-radius: 16px;
       background: #FFFFFF;
-      box-shadow: 0 22px 44px -10px rgba(15, 23, 42, 0.34), 0 0 0 2px #111827;
-      transform: translate(-50%, -50%) rotate(2.5deg) scale(1.04);
-      will-change: left, top;
+      box-shadow: 0 26px 48px -12px rgba(15, 23, 42, 0.36), 0 0 0 2px #111827;
+      will-change: transform;
+      backface-visibility: hidden;
+      transition: box-shadow 0.18s ease;
     }
+    .hand-drag-ghost.will-discard {
+      box-shadow: 0 26px 48px -12px rgba(220, 38, 38, 0.4), 0 0 0 2px #DC2626;
+    }
+    /* Lock the page while a hand card is held so nothing else reacts or reflows */
+    body.hand-dragging,
+    body.hand-dragging * {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      cursor: grabbing !important;
+    }
+    body.hand-dragging { touch-action: none; overscroll-behavior: none; }
 
     @keyframes cardDealIn {
       from {
@@ -743,10 +772,7 @@
        ============================================================ -->
   <div id="reference-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/65 backdrop-blur-sm">
     <div class="relative w-full max-w-4xl flex flex-col max-h-[92vh]">
-      <div class="flex items-center justify-between mb-2.5 px-1">
-        <span class="px-4 py-1.5 rounded-full text-xs font-bold bg-white text-gray-900 shadow">
-          Method Resources Index (All 29 Cards)
-        </span>
+      <div class="flex items-center justify-end mb-2.5 px-1">
         <button onclick="closeResourcesModal()" class="p-2 rounded-full bg-white/95 hover:bg-white text-gray-800 shadow transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
@@ -1229,12 +1255,15 @@
      * =========================================================================
      */
     function getHandHoldingCardsSVG(size = 20) {
-      return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="6" y="3" width="9" height="13" rx="2" transform="rotate(-14 6 3)" fill="currentColor" fill-opacity="0.18"/>
-        <rect x="11" y="2.5" width="9" height="13" rx="2" fill="currentColor" fill-opacity="0.32"/>
-        <rect x="15.5" y="4" width="9" height="13" rx="2" transform="rotate(14 15.5 4)" fill="currentColor" fill-opacity="0.12"/>
-        <path d="M5 17.5C5 15.8 6.5 14.5 8.5 14.5H13.5C14.8 14.5 15.8 15.4 15.8 16.5C15.8 17.6 14.8 18.5 13.5 18.5H10.5" />
-        <path d="M5 17.5V21C5 23.2 6.8 25 9 25H16.5C18.8 25 20.8 23.4 21.3 21.1L22.4 16.2C22.7 15 21.8 13.8 20.5 13.8C19.4 13.8 18.5 14.6 18.2 15.6L17.5 18.5" />
+      // Fanned NYS phase-colored cards resting in an open hand (hand uses currentColor)
+      return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4.5" y="4" width="9" height="12.5" rx="2.4" transform="rotate(-16 9 10)" fill="#2E7BBF" stroke="#fff" stroke-width="1"/>
+        <rect x="14.5" y="4" width="9" height="12.5" rx="2.4" transform="rotate(16 19 10)" fill="#009A6E" stroke="#fff" stroke-width="1"/>
+        <rect x="9.5" y="2.5" width="9" height="12.5" rx="2.4" fill="#EC6434" stroke="#fff" stroke-width="1"/>
+        <circle cx="14" cy="6.8" r="1.5" fill="#fff"/>
+        <path d="M3 18.5H8.2C9.6 18.5 10.4 19.4 11.6 19.4H16C17 19.4 17.6 20 17.6 20.7C17.6 21.5 17 22 16 22H12.2" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M12.2 22L19.6 22C21.6 22 23.4 21 25 18.6" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M3 18.5V24.5" stroke="currentColor" stroke-width="1.9"/>
       </svg>`;
     }
 
@@ -1329,6 +1358,47 @@
         .replace(/'/g, "\\'");
       // If the file can't be loaded, swap the <img> for the inline fallback lockup.
       return `<img src="${ITS_LOCKUP_SRC}" width="${w}" height="${height}" alt="New York State Office of Information Technology Services, Chief Digital Office" style="height:${height}px; width:auto; display:block; object-fit:contain;" draggable="false" onerror="this.onerror=null;this.outerHTML='${fallback}'">`;
+    }
+
+    // Method card illustrations live in ./cards/icons/ (cropped from the ./cards/*.svg card artwork).
+    const METHOD_ICON_FILES = {
+      "journey-map": "Journey Map",
+      "how-might-we": "How Might We",
+      "stakeholder-map": "Stakeholder Map",
+      "design-thinking-workshop": "Design Thinking Workshop",
+      "affinity-mapping": "Affinity Map",
+      "dot-voting": "Dot Voting",
+      "effort-v-impact": "Effort Vs. Impact",
+      "design-brief": "Design Brief",
+      "user-interview": "User Interview",
+      "expert-interview": "Expert Interview",
+      "secondary-research": "Secondary Research",
+      "comparative-research": "Comparative Research",
+      "card-sorting": "Card Sorting",
+      "contextual-inquiry": "Contextual Inquiry",
+      "watch-party": "Watch Party",
+      "persona-development": "Persona Development",
+      "user-requirements-map": "User Requirements Map",
+      "future-journey-blueprint": "Future Journey Blueprint",
+      "value-proposition": "Value Proposition Development",
+      "notification-map": "Notification Mapping",
+      "conceptual-prototyping": "Conceptual Prototyping",
+      "low-fi-prototyping": "Low-Fidelity Prototyping",
+      "high-fi-prototyping": "High-Fidelity Prototyping",
+      "ux-writing": "UX Writing",
+      "collaborative-sketching": "Collaborative Sketching Session",
+      "conceptual-walkthrough": "Conceptual Walkthrough",
+      "usability-testing": "Usability Testing",
+      "design-walkthrough": "Design Walkthrough",
+      "tree-testing": "Tree Testing"
+    };
+
+    // Absolute URL so it also resolves inside the standalone print tab.
+    function getMethodIconImgHTML(iconName, color, compact = false) {
+      const file = METHOD_ICON_FILES[iconName];
+      if (!file) return getMethodIllustrationSVG(iconName, color, compact);
+      const src = new URL("./cards/icons/" + encodeURIComponent(file) + ".svg", document.baseURI).href;
+      return `<img src="${src}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;object-position:center;display:block;" />`;
     }
 
     function getMethodIllustrationSVG(iconName, color, compact = false) {
@@ -2468,7 +2538,7 @@
                 ${formatCardTitle(card.title, pack.accentDot)}
               </h3>
               <div class="w-14 h-11 sm:w-16 sm:h-12 shrink-0">
-                ${getMethodIllustrationSVG(card.icon, pack.color, true)}
+                ${getMethodIconImgHTML(card.icon, pack.color, true)}
               </div>
             </div>
 
@@ -2717,7 +2787,8 @@
         gesture.dragSlotEl.classList.add("is-lifting");
       }
 
-      ghost.classList.remove("hidden", "spring-back", "over-hand");
+      ghost.classList.remove("hidden", "spring-back", "over-hand", "sucked-in");
+      ghost.style.transform = "";
       ghost.innerHTML = `
         <div class="flex items-center justify-between pb-1.5 border-b border-gray-200 mb-2">
           <div class="flex items-center gap-1.5">
@@ -2731,25 +2802,39 @@
       `;
       ghost.style.left = `${x}px`;
       ghost.style.top = `${y}px`;
+      // Glow the Hand drawer instantly on grab
+      document.getElementById("hand-drawer").classList.add("drop-target-active");
     }
 
     function updateFloatingCardDrag(x, y) {
       const ghost = document.getElementById("drag-ghost");
       const drawer = document.getElementById("hand-drawer");
-      ghost.style.left = `${x}px`;
-      ghost.style.top = `${y}px`;
 
       const dropThreshold = window.innerHeight - (state.handExpanded ? 235 : 115);
+      const nearStart = dropThreshold - 230;
+      const raw = Math.max(0, Math.min(1, (y - nearStart) / (dropThreshold - nearStart)));
+      const t = raw * raw; // ease-in: pull strengthens as the card nears
       const isOver = y >= dropThreshold;
       gesture.isOverHand = isOver;
+
+      // Magnetic pull toward the dock's icon/center
+      const targetX = window.innerWidth / 2;
+      const targetY = window.innerHeight - 40;
+      ghost.style.left = `${x + (targetX - x) * t * 0.15}px`;
+      ghost.style.top = `${y + (targetY - y) * t * 0.1}px`;
+      ghost.style.transform = t > 0
+        ? `translate(-50%, -50%) rotate(${-3 * (1 - t)}deg) scale(${(0.96 - 0.14 * t).toFixed(3)})`
+        : "";
       ghost.classList.toggle("over-hand", isOver);
-      drawer.classList.toggle("drop-target-active", isOver);
+      drawer.classList.add("drop-target-active");
+      drawer.classList.toggle("pull-near", raw > 0.15);
     }
 
     function finishFloatingCardDrag() {
       const ghost = document.getElementById("drag-ghost");
       const drawer = document.getElementById("hand-drawer");
-      drawer.classList.remove("drop-target-active");
+      drawer.classList.remove("drop-target-active", "pull-near");
+      ghost.style.transform = "";
 
       if (gesture.dragSlotEl) {
         gesture.dragSlotEl.classList.remove("is-lifting");
@@ -2757,7 +2842,14 @@
 
       if (gesture.isOverHand && gesture.dragCardObj && gesture.dragCardPackObj) {
         addCardToHand(gesture.dragCardObj.id, gesture.dragCardPackObj.id);
-        ghost.classList.add("hidden");
+        // Suck the card into the dock before hiding it
+        ghost.style.left = `${window.innerWidth / 2}px`;
+        ghost.style.top = `${window.innerHeight - 30}px`;
+        ghost.classList.add("sucked-in");
+        setTimeout(() => {
+          ghost.classList.add("hidden");
+          ghost.classList.remove("sucked-in");
+        }, 300);
       } else {
         ghost.classList.add("spring-back");
         setTimeout(() => {
@@ -2841,7 +2933,7 @@
             ${formatCardTitle(card.title, pack.accentDot)}
           </h2>
           <div class="w-24 h-20 sm:w-32 sm:h-24 shrink-0">
-            ${getMethodIllustrationSVG(card.icon, pack.color, false)}
+            ${getMethodIconImgHTML(card.icon, pack.color, false)}
           </div>
         </div>
 
@@ -3048,84 +3140,221 @@
       }).join("");
     }
 
-    // Drag-and-Drop Reorder inside My Hand with Live Grabbed Card Ghost
+    // Drag-and-Drop Reorder inside My Hand: fluid ghost, live FLIP reflow, throw-to-discard
+    const HAND_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+    const handDrag = { raf: 0, x: 0, y: 0, tx: 0, ty: 0, rot: 0, grabX: 0, grabY: 0, samples: [], lastNow: 0, ptrX: 0, ptrY: 0, container: null, source: null, settling: false };
+
     function startHandCardReorder(e, fromIdx) {
-      if (e.target.closest("button")) return;
+      if (e.target.closest("button") || handDrag.settling) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       gesture.mode = "hand-reorder";
       gesture.reorderFromIdx = fromIdx;
       gesture.reorderOverIdx = fromIdx;
       gesture.startX = e.clientX;
       gesture.startY = e.clientY;
       gesture.reorderDragging = false;
+      handDrag.samples = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
+    }
+
+    function handDragFrame(now) {
+      if (!gesture.reorderGhostEl) return;
+      const dt = Math.min(2, Math.max(0.5, (now - (handDrag.lastNow || now)) / 16.67));
+      handDrag.lastNow = now;
+      const k = 1 - Math.pow(1 - 0.38, dt);
+      const dx = handDrag.tx - handDrag.x;
+      const dy = handDrag.ty - handDrag.y;
+      handDrag.x += dx * k;
+      handDrag.y += dy * k;
+      const targetRot = Math.max(-11, Math.min(11, dx * 0.35)) + 1.5;
+      handDrag.rot += (targetRot - handDrag.rot) * (1 - Math.pow(1 - 0.25, dt));
+      gesture.reorderGhostEl.style.transform =
+        `translate3d(${handDrag.x}px, ${handDrag.y}px, 0) rotate(${handDrag.rot.toFixed(2)}deg) scale(1.05)`;
+
+      // Auto-scroll the tray when held near its edges
+      const c = handDrag.container;
+      if (c) {
+        const r = c.getBoundingClientRect();
+        if (handDrag.ptrY > r.top - 40 && handDrag.ptrY < r.bottom + 40) {
+          if (handDrag.ptrX < r.left + 56) c.scrollLeft -= 10;
+          else if (handDrag.ptrX > r.right - 56) c.scrollLeft += 10;
+        }
+      }
+      handDrag.raf = requestAnimationFrame(handDragFrame);
+    }
+
+    function handDragDistanceFromTray(x, y) {
+      const r = handDrag.container.getBoundingClientRect();
+      const dx = Math.max(r.left - x, 0, x - r.right);
+      const dy = Math.max(r.top - y, 0, y - r.bottom);
+      return Math.hypot(dx, dy);
+    }
+
+    function reorderHandPlaceholder(clientX) {
+      const c = handDrag.container;
+      const src = handDrag.source;
+      const items = Array.from(c.querySelectorAll(".hand-card-item"));
+      const others = items.filter((el) => el !== src);
+      const cr = c.getBoundingClientRect();
+      const px = clientX - cr.left - c.clientLeft + c.scrollLeft;
+      let pos = 0;
+      others.forEach((el) => {
+        if (px > el.offsetLeft + el.offsetWidth / 2) pos++;
+      });
+      if (pos === items.indexOf(src)) return;
+
+      const first = new Map(others.map((el) => [el, el.getBoundingClientRect().left]));
+      c.insertBefore(src, others[pos] || null);
+      others.forEach((el) => {
+        const delta = first.get(el) - el.getBoundingClientRect().left;
+        if (!delta) return;
+        el.style.transition = "none";
+        el.style.transform = `translateX(${delta}px)`;
+        el.getBoundingClientRect();
+        el.style.transition = `transform 0.3s ${HAND_EASE}`;
+        el.style.transform = "";
+      });
+      playSound("tick");
     }
 
     window.addEventListener("pointermove", (e) => {
       if (gesture.mode !== "hand-reorder") return;
-      const items = Array.from(document.querySelectorAll(".hand-card-item"));
-      const sourceEl = items[gesture.reorderFromIdx];
+      const c = document.getElementById("hand-cards-container");
+      const sourceEl = c.querySelectorAll(".hand-card-item")[gesture.reorderFromIdx];
       if (!sourceEl) return;
+
+      handDrag.ptrX = e.clientX;
+      handDrag.ptrY = e.clientY;
+      const now = performance.now();
+      handDrag.samples.push({ x: e.clientX, y: e.clientY, t: now });
+      while (handDrag.samples.length > 2 && now - handDrag.samples[0].t > 110) handDrag.samples.shift();
 
       if (!gesture.reorderDragging) {
         if (Math.hypot(e.clientX - gesture.startX, e.clientY - gesture.startY) < 6) return;
         gesture.reorderDragging = true;
+        handDrag.container = c;
+        handDrag.source = sourceEl;
+
+        // Freeze tray geometry so the rest of the page never shifts while a card is held
+        c.style.minHeight = `${c.offsetHeight}px`;
+        c.style.position = "relative";
+        document.body.classList.add("hand-dragging");
         sourceEl.classList.add("is-reordering");
 
         const rect = sourceEl.getBoundingClientRect();
+        handDrag.grabX = gesture.startX - rect.left;
+        handDrag.grabY = gesture.startY - rect.top;
         const ghost = sourceEl.cloneNode(true);
-        ghost.classList.remove("is-reordering", "hand-card-item");
+        ghost.classList.remove("is-reordering", "hand-card-item", "relative", "shrink-0", "group", "hover:shadow-md");
         ghost.classList.add("hand-drag-ghost");
+        ghost.removeAttribute("onpointerdown");
         ghost.style.width = `${rect.width}px`;
         ghost.style.height = `${rect.height}px`;
-        ghost.style.left = `${e.clientX}px`;
-        ghost.style.top = `${e.clientY}px`;
+        ghost.style.transformOrigin = `${handDrag.grabX}px ${handDrag.grabY}px`;
+        handDrag.x = rect.left;
+        handDrag.y = rect.top;
+        handDrag.rot = 0;
+        handDrag.lastNow = 0;
+        ghost.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0)`;
         document.body.appendChild(ghost);
         gesture.reorderGhostEl = ghost;
+        handDrag.raf = requestAnimationFrame(handDragFrame);
       }
 
-      if (gesture.reorderGhostEl) {
-        gesture.reorderGhostEl.style.left = `${e.clientX}px`;
-        gesture.reorderGhostEl.style.top = `${e.clientY}px`;
-      }
-
-      let targetIdx = gesture.reorderOverIdx;
-      items.forEach((el, idx) => {
-        const rect = el.getBoundingClientRect();
-        const midX = rect.left + rect.width / 2;
-        if (e.clientX >= rect.left && e.clientX <= rect.right) {
-          targetIdx = idx;
-        } else if (idx === 0 && e.clientX < midX) {
-          targetIdx = 0;
-        } else if (idx === items.length - 1 && e.clientX > midX) {
-          targetIdx = items.length - 1;
-        }
-      });
-
-      gesture.reorderOverIdx = targetIdx;
-      items.forEach((el, idx) => {
-        el.classList.toggle("is-drop-target", idx === targetIdx && idx !== gesture.reorderFromIdx);
-      });
+      handDrag.tx = e.clientX - handDrag.grabX;
+      handDrag.ty = e.clientY - handDrag.grabY;
+      gesture.reorderGhostEl.classList.toggle("will-discard", handDragDistanceFromTray(e.clientX, e.clientY) > 140);
+      reorderHandPlaceholder(e.clientX);
     });
 
-    window.addEventListener("pointerup", () => {
+    function endHandReorder(cancelled) {
       if (gesture.mode !== "hand-reorder") return;
-      const from = gesture.reorderFromIdx;
-      const to = gesture.reorderOverIdx;
       const wasDragging = gesture.reorderDragging;
-
-      if (gesture.reorderGhostEl) {
-        gesture.reorderGhostEl.remove();
-        gesture.reorderGhostEl = null;
-      }
+      const from = gesture.reorderFromIdx;
+      const ghost = gesture.reorderGhostEl;
+      const c = handDrag.container;
+      const src = handDrag.source;
       gesture.mode = null;
       gesture.reorderDragging = false;
+      gesture.reorderGhostEl = null;
+      cancelAnimationFrame(handDrag.raf);
 
-      if (wasDragging && from !== null && to !== null && from !== to) {
-        const [moved] = state.hand.splice(from, 1);
-        state.hand.splice(to, 0, moved);
-        playSound("tick");
+      if (!wasDragging || !ghost) { return; }
+
+      // Release velocity from the last ~110ms of movement (px per ms)
+      const s = handDrag.samples;
+      const a = s[0], b = s[s.length - 1];
+      const span = Math.max(16, b.t - a.t);
+      const vx = (b.x - a.x) / span;
+      const vy = (b.y - a.y) / span;
+      const speed = Math.hypot(vx, vy);
+      const dist = handDragDistanceFromTray(handDrag.ptrX, handDrag.ptrY);
+      const thrown = !cancelled && ((speed > 0.75 && dist > 14) || dist > 140);
+
+      const cleanup = () => {
+        document.body.classList.remove("hand-dragging");
+        if (c) { c.style.minHeight = ""; c.style.position = ""; }
+      };
+
+      if (thrown) {
+        // Fling the card away with its release momentum, collapse its slot, then remove it
+        let dx = vx, dy = vy, sp = speed;
+        if (sp < 0.9) { // slow drag-away: push it further in the direction it was already heading
+          const ax = handDrag.ptrX - gesture.startX, ay = handDrag.ptrY - gesture.startY;
+          const al = Math.hypot(ax, ay) || 1;
+          dx = ax / al; dy = ay / al; sp = 0.9;
+        } else { dx = vx / sp; dy = vy / sp; }
+        const reach = Math.min(900, 260 + sp * 420);
+        const x0 = handDrag.x, y0 = handDrag.y, r0 = handDrag.rot;
+        ghost.classList.add("will-discard");
+        ghost.style.willChange = "transform, opacity";
+        ghost.animate([
+          { transform: `translate3d(${x0}px, ${y0}px, 0) rotate(${r0}deg) scale(1.05)`, opacity: 1 },
+          { transform: `translate3d(${x0 + dx * reach}px, ${y0 + dy * reach + 60}px, 0) rotate(${r0 + dx * 220}deg) scale(0.55)`, opacity: 0 }
+        ], { duration: 560, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)", fill: "forwards" }).onfinish = () => ghost.remove();
+
+        const item = state.hand[from];
+        handDrag.settling = true;
+        if (src) {
+          src.classList.remove("is-reordering");
+          src.style.cssText += `;transition:width 0.28s ${HAND_EASE},margin 0.28s ${HAND_EASE},padding 0.28s ${HAND_EASE},opacity 0.2s ease,border-width 0.28s ease;overflow:hidden;opacity:0;width:0;padding-left:0;padding-right:0;margin-right:-0.75rem;border-width:0`;
+        }
+        playSound("deal");
+        setTimeout(() => {
+          cleanup();
+          handDrag.settling = false;
+          if (item) removeCardFromHand(item.cardId);
+          showToast("Removed from My Hand");
+        }, 290);
+        return;
       }
-      renderHandDrawer();
-    });
+
+      // Normal drop: glide the ghost into the placeholder slot, then commit the new order
+      const order = Array.from(c.querySelectorAll(".hand-card-item"));
+      const to = order.indexOf(src);
+      const target = src.getBoundingClientRect();
+      handDrag.settling = true;
+      ghost.classList.remove("will-discard");
+      const x0 = handDrag.x, y0 = handDrag.y, r0 = handDrag.rot;
+      const anim = ghost.animate([
+        { transform: `translate3d(${x0}px, ${y0}px, 0) rotate(${r0}deg) scale(1.05)` },
+        { transform: `translate3d(${target.left}px, ${target.top}px, 0) rotate(0deg) scale(1)` }
+      ], { duration: 220, easing: `${HAND_EASE}`, fill: "forwards" });
+      const commit = () => {
+        ghost.remove();
+        cleanup();
+        handDrag.settling = false;
+        if (!cancelled && to > -1 && from !== to) {
+          const [moved] = state.hand.splice(from, 1);
+          state.hand.splice(to, 0, moved);
+        }
+        renderHandDrawer();
+      };
+      anim.onfinish = commit;
+      anim.oncancel = commit;
+    }
+
+    window.addEventListener("pointerup", () => endHandReorder(false));
+    window.addEventListener("pointercancel", () => endHandReorder(true));
 
     /**
      * =========================================================================
@@ -3159,7 +3388,7 @@
                   ${formatCardTitle(card.title, pack.accentDot)}
                 </h2>
                 <div style="width:52pt;height:42pt;flex-shrink:0;">
-                  ${getMethodIllustrationSVG(card.icon, pack.color, true)}
+                  ${getMethodIconImgHTML(card.icon, pack.color, true)}
                 </div>
               </div>
 
@@ -3284,14 +3513,6 @@
               Method Resources<span class="text-[#2E7BBF]">.</span>
             </h2>
           </div>
-          <div class="flex items-center gap-4 text-[11px] font-semibold text-gray-600">
-            <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 bg-amber-400 inline-block rounded-[2px]"></span> Workshop Activity
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 bg-slate-800 inline-block rounded-full"></span> Resource Available
-            </span>
-          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 py-5">
@@ -3308,8 +3529,6 @@
                   <li class="flex items-center justify-between gap-2 text-xs">
                     <button onclick="closeResourcesModal(); openCardModal(${idx}, '${pack.id}')" class="text-left font-medium text-gray-800 hover:underline flex items-center gap-1.5">
                       <span>${card.title.replace(/\.+$/, "")}</span>
-                      ${card.workshop ? `<span class="w-2 h-2 bg-amber-400 inline-block rounded-[2px] shrink-0" title="Workshop Activity"></span>` : ""}
-                      ${card.resource ? `<span class="w-2 h-2 bg-slate-800 inline-block rounded-full shrink-0" title="Resource Available"></span>` : ""}
                     </button>
                     <button onclick="addCardToHand('${card.id}', '${pack.id}')" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 shrink-0">
                       + Hand
