@@ -757,10 +757,7 @@
        ============================================================ -->
   <div id="reference-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/65 backdrop-blur-sm">
     <div class="relative w-full max-w-4xl flex flex-col max-h-[92vh]">
-      <div class="flex items-center justify-between mb-2.5 px-1">
-        <span class="px-4 py-1.5 rounded-full text-xs font-bold bg-white text-gray-900 shadow">
-          Method Resources Index (All 29 Cards)
-        </span>
+      <div class="flex items-center justify-end mb-2.5 px-1">
         <button onclick="closeResourcesModal()" class="p-2 rounded-full bg-white/95 hover:bg-white text-gray-800 shadow transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
@@ -3364,14 +3361,6 @@
               Method Resources<span class="text-[#2E7BBF]">.</span>
             </h2>
           </div>
-          <div class="flex items-center gap-4 text-[11px] font-semibold text-gray-600">
-            <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 bg-amber-400 inline-block rounded-[2px]"></span> Workshop Activity
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 bg-slate-800 inline-block rounded-full"></span> Resource Available
-            </span>
-          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 py-5">
@@ -3388,8 +3377,6 @@
                   <li class="flex items-center justify-between gap-2 text-xs">
                     <button onclick="closeResourcesModal(); openCardModal(${idx}, '${pack.id}')" class="text-left font-medium text-gray-800 hover:underline flex items-center gap-1.5">
                       <span>${card.title.replace(/\.+$/, "")}</span>
-                      ${card.workshop ? `<span class="w-2 h-2 bg-amber-400 inline-block rounded-[2px] shrink-0" title="Workshop Activity"></span>` : ""}
-                      ${card.resource ? `<span class="w-2 h-2 bg-slate-800 inline-block rounded-full shrink-0" title="Resource Available"></span>` : ""}
                     </button>
                     <button onclick="addCardToHand('${card.id}', '${pack.id}')" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 shrink-0">
                       + Hand
