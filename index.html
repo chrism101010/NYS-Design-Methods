@@ -1233,7 +1233,7 @@
       </svg>`;
     }
 
-    function getITSLockupSVG(height = 22) {
+    function getITSLockupFallbackSVG(height = 22) {
       const w = Math.round(height * 5.4);
       return `<svg width="${w}" height="${height}" viewBox="0 0 324 60" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision" aria-label="New York State Office of Information Technology Services Chief Digital Office">
         <!-- New York State Outline with clean break along eastern border for NEW YORK STATE -->
@@ -1254,6 +1254,22 @@
         <text x="267" y="33" fill="#0E324F" font-family="Inter, -apple-system, sans-serif" font-weight="700" font-size="9.4" letter-spacing="0.7">DIGITAL</text>
         <text x="267" y="45.5" fill="#0E324F" font-family="Inter, -apple-system, sans-serif" font-weight="700" font-size="9.4" letter-spacing="0.7">OFFICE</text>
       </svg>`;
+    }
+
+    // Official ITS / Chief Digital Office lockup (intrinsic 223x41 viewBox)
+    const ITS_LOCKUP_SRC = "./nys_lockup.svg";
+    const ITS_LOCKUP_RATIO = 223 / 41;
+
+    function getITSLockupSVG(height = 22) {
+      const w = Math.round(height * ITS_LOCKUP_RATIO);
+      const fallback = getITSLockupFallbackSVG(height)
+        .replace(/<!--[\s\S]*?-->/g, "")
+        .replace(/\s+/g, " ")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "\\'");
+      // If the file can't be loaded, swap the <img> for the inline fallback lockup.
+      return `<img src="${ITS_LOCKUP_SRC}" width="${w}" height="${height}" alt="New York State Office of Information Technology Services, Chief Digital Office" style="height:${height}px; width:auto; display:block; object-fit:contain;" draggable="false" onerror="this.onerror=null;this.outerHTML='${fallback}'">`;
     }
 
     function getMethodIllustrationSVG(iconName, color, compact = false) {
