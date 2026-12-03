@@ -150,11 +150,11 @@
       pointer-events: none;
       background: linear-gradient(
         90deg,
-        color-mix(in srgb, var(--tear-color, #2E7BBF) 35%, white),
-        var(--tear-color, #2E7BBF),
-        color-mix(in srgb, var(--tear-color, #2E7BBF) 55%, white)
+        rgba(255, 255, 255, 0.95),
+        color-mix(in srgb, var(--tear-color, #2E7BBF) 38%, white),
+        rgba(255, 255, 255, 1)
       );
-      box-shadow: 0 0 14px color-mix(in srgb, var(--tear-color, #2E7BBF) 60%, transparent);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.95);
     }
 
     .tear-pull-handle {
