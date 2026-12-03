@@ -159,8 +159,9 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 4px;
-      padding: 3px 8px;
+      line-height: 1;
+      gap: 5px;
+      padding: 5px 10px;
       border-radius: 6px;
       font-size: 10px;
       font-weight: 800;
@@ -2014,7 +2015,7 @@
                   onpointerdown="startTearDrag(event, ${i})">
                   <div id="tear-slit-${i}" class="tear-slit-glow"></div>
                   <span id="tear-handle-${i}" class="tear-pull-handle" style="background:${pack.color}">
-                    ← PULL
+                    <span style="display:inline-block;font-size:12px;line-height:1;transform:translateY(-0.5px)">←</span><span style="line-height:1">PULL</span>
                   </span>
                 </div>
               </div>
@@ -2065,15 +2066,31 @@
       }).join("");
     }
 
+    function getPackSpreadX() {
+      return window.innerWidth < 640 ? 286 : 334;
+    }
+
+    // Soft rubber-band past the first/last pack
+    function clampPackPos(pos) {
+      const max = DECK_DATA.packs.length - 1;
+      if (pos < 0) return pos * 0.35;
+      if (pos > max) return max + (pos - max) * 0.35;
+      return pos;
+    }
+
     function updatePackTransformsLive(dragPx) {
+      applyPackPosition(state.selectedPackIndex - dragPx / getPackSpreadX());
+    }
+
+    // pos is a continuous (fractional) pack index; used for drag + momentum settle
+    function applyPackPosition(pos) {
       const wrappers = document.querySelectorAll(".foil-pack-wrapper");
-      const isMobile = window.innerWidth < 640;
-      const spreadX = isMobile ? 286 : 334;
-      const dragDeltaIdx = dragPx / spreadX;
+      const spreadX = getPackSpreadX();
+      gesture.packPos = pos;
 
       wrappers.forEach((el, i) => {
         el.classList.add("is-dragging");
-        const offset = (i - state.selectedPackIndex) + dragDeltaIdx;
+        const offset = i - pos;
         const absOffset = Math.abs(offset);
         const translateX = offset * spreadX;
         const translateZ = -absOffset * 95;
@@ -2084,6 +2101,24 @@
         el.style.opacity = opacity;
         el.style.zIndex = Math.round(20 - absOffset);
       });
+    }
+
+    let packAnimFrame = null;
+    function animatePacksTo(target) {
+      if (packAnimFrame) cancelAnimationFrame(packAnimFrame);
+      function finish() {
+        packAnimFrame = null;
+        if (target !== state.selectedPackIndex) playSound("tick");
+        state.selectedPackIndex = target;
+        renderPackStage();
+      }
+      function tick() {
+        const diff = target - gesture.packPos;
+        if (Math.abs(diff) < 0.004) return finish();
+        applyPackPosition(gesture.packPos + diff * 0.18);
+        packAnimFrame = requestAnimationFrame(tick);
+      }
+      packAnimFrame = requestAnimationFrame(tick);
     }
 
     function selectPack(idx) {
@@ -2115,6 +2150,10 @@
       gesture.startX = e.clientX;
       gesture.startY = e.clientY;
       gesture.packDragOffset = 0;
+      gesture.packLastX = e.clientX;
+      gesture.packLastTime = performance.now();
+      gesture.packVelocity = 0;
+      if (packAnimFrame) { cancelAnimationFrame(packAnimFrame); packAnimFrame = null; }
     });
 
     function startTearDrag(e, packIdx) {
@@ -2133,8 +2172,14 @@
 
     window.addEventListener("pointermove", (e) => {
       if (gesture.mode === "pack-swipe") {
+        const now = performance.now();
+        const dt = Math.max(1, now - gesture.packLastTime);
+        const stepDx = e.clientX - gesture.packLastX;
         gesture.packDragOffset = e.clientX - gesture.startX;
-        updatePackTransformsLive(gesture.packDragOffset);
+        gesture.packVelocity = -(stepDx / getPackSpreadX()) / dt; // pack-index units per ms
+        gesture.packLastX = e.clientX;
+        gesture.packLastTime = now;
+        applyPackPosition(clampPackPos(state.selectedPackIndex - gesture.packDragOffset / getPackSpreadX()));
       } else if (gesture.mode === "tear-strip") {
         const idx = gesture.tearPackIdx;
         const packEl = document.getElementById(`foil-pack-${idx}`);
@@ -2214,13 +2259,12 @@
           return;
         }
 
-        if (dx < -48 && state.selectedPackIndex < DECK_DATA.packs.length - 1) {
-          selectPack(state.selectedPackIndex + 1);
-        } else if (dx > 48 && state.selectedPackIndex > 0) {
-          selectPack(state.selectedPackIndex - 1);
-        } else {
-          renderPackStage();
-        }
+        // Flick-aware snap, same feel as the card carousel
+        const maxIdx = DECK_DATA.packs.length - 1;
+        const pos = gesture.packPos != null ? gesture.packPos : state.selectedPackIndex;
+        const projected = pos + gesture.packVelocity * 160;
+        const target = Math.max(0, Math.min(maxIdx, Math.round(projected)));
+        animatePacksTo(target);
       } else if (gesture.mode === "tear-strip") {
         const idx = gesture.tearPackIdx;
         const progress = gesture.tearProgress;
