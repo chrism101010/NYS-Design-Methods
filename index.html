@@ -454,20 +454,18 @@
       background-color: rgba(236, 253, 245, 0.99);
     }
     .hand-drawer.is-collapsed.pull-near {
-      transform: translateY(calc(100% - 82px));
+      transform: translateY(calc(100% - 64px));
+    }
+    .hand-drawer #hand-drawer-icon {
+      transition: background-color 0.25s ease;
     }
     .hand-drawer.pull-near #hand-drawer-icon {
-      animation: handIconSuck 0.55s ease-in-out infinite;
       background: #10B981;
     }
-    @keyframes handIconSuck {
-      0%, 100% { transform: scale(1.1) rotate(0deg); }
-      50% { transform: scale(1.35) rotate(-8deg); }
-    }
     .drag-ghost-card.sucked-in {
-      transition: left 0.28s cubic-bezier(0.5, 0, 0.9, 0.4), top 0.28s cubic-bezier(0.5, 0, 0.9, 0.4), transform 0.28s cubic-bezier(0.5, 0, 0.9, 0.4), opacity 0.28s ease;
+      transition: left 0.22s ease-out, top 0.22s ease-out, transform 0.22s ease-out, opacity 0.22s ease;
       opacity: 0;
-      transform: translate(-50%, -50%) rotate(0deg) scale(0.08) !important;
+      transform: translate(-50%, -50%) rotate(0deg) scale(0.5) !important;
     }
     @keyframes handDockPulse {
       0%, 100% { transform: scale(1); }
@@ -2810,10 +2808,10 @@
       // Magnetic pull toward the dock's icon/center
       const targetX = window.innerWidth / 2;
       const targetY = window.innerHeight - 40;
-      ghost.style.left = `${x + (targetX - x) * t * 0.4}px`;
-      ghost.style.top = `${y + (targetY - y) * t * 0.3}px`;
+      ghost.style.left = `${x + (targetX - x) * t * 0.15}px`;
+      ghost.style.top = `${y + (targetY - y) * t * 0.1}px`;
       ghost.style.transform = t > 0
-        ? `translate(-50%, -50%) rotate(${-3 * (1 - t)}deg) scale(${(0.96 - 0.36 * t).toFixed(3)})`
+        ? `translate(-50%, -50%) rotate(${-3 * (1 - t)}deg) scale(${(0.96 - 0.14 * t).toFixed(3)})`
         : "";
       ghost.classList.toggle("over-hand", isOver);
       drawer.classList.add("drop-target-active");
