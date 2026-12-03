@@ -148,8 +148,13 @@
       bottom: 0;
       width: 0%;
       pointer-events: none;
-      background: linear-gradient(90deg, rgba(255,255,255,0.95), rgba(254,240,138,0.85), rgba(255,255,255,1));
-      box-shadow: 0 0 14px rgba(255, 255, 255, 0.95);
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--tear-color, #2E7BBF) 35%, white),
+        var(--tear-color, #2E7BBF),
+        color-mix(in srgb, var(--tear-color, #2E7BBF) 55%, white)
+      );
+      box-shadow: 0 0 14px color-mix(in srgb, var(--tear-color, #2E7BBF) 60%, transparent);
     }
 
     .tear-pull-handle {
@@ -2013,7 +2018,7 @@
                 <div class="foil-crimp-top"></div>
                 <div class="tear-strip-zone justify-end"
                   onpointerdown="startTearDrag(event, ${i})">
-                  <div id="tear-slit-${i}" class="tear-slit-glow"></div>
+                  <div id="tear-slit-${i}" class="tear-slit-glow" style="--tear-color:${pack.color}"></div>
                   <span id="tear-handle-${i}" class="tear-pull-handle" style="background:${pack.color}">
                     <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;flex:none"><path d="M13 5H1.5M5.5 1L1.5 5l4 4"/></svg><span style="display:block;line-height:1">PULL</span>
                   </span>
