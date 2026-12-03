@@ -201,65 +201,92 @@
         inset 0 0 0 1.5px rgba(255, 255, 255, 0.7);
     }
 
-    /* Pack Ripping Animations (Confetti-Free Foil Peel + Card Fan Reveal) */
-    @keyframes packSwellShake {
-      0%   { transform: scale(1) rotate(0deg); }
-      20%  { transform: scale(1.06, 0.97) rotate(-2.2deg); }
-      45%  { transform: scale(0.98, 1.07) rotate(2.4deg); }
-      70%  { transform: scale(1.09, 1.04) rotate(-1.6deg); }
-      100% { transform: scale(1.11) rotate(0deg); }
+    /* Pack Ripping Animation — multi-stage, synced to playSound("rip"):
+         0-110ms   tension: crinkle micro-shake + upward resistance (audio: foil crinkle)
+         110-380ms cap detaches + gravity arc, pouch squashes, deck rises, pouch drops (audio: tear peak ~280ms, slide from 330ms)
+         380ms     hand-off to carousel, cards fan out over 420ms (JS: playCarouselReveal)
+       Per-pack CSS vars (set in triggerPackRip): --d tear direction, --lift/--cap-x/--cap-y/--cap-r start pose. */
+    @keyframes packTensionSquash {
+      0%   { transform: translate(0, var(--lift, 0px)) rotate(0deg) scale(1); }
+      7%   { transform: translate(-1.6px, -3px) rotate(-0.9deg) scale(1.004, 0.998); }
+      14%  { transform: translate(1.8px, -5px) rotate(0.9deg) scale(1.008, 0.996); }
+      21%  { transform: translate(-1.2px, -5px) rotate(-0.6deg) scale(1.01, 0.994); }
+      29%  { transform: translate(0, -6px) rotate(0deg) scale(1.015, 0.99); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+      45%  { transform: translate(0, 2px) rotate(0deg) scale(1.05, 0.92); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+      100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
     }
 
-    @keyframes topCapLaunch {
-      0%   { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
-      25%  { transform: translate(18px, -16px) rotate(6deg) scale(1.03); opacity: 1; }
-      100% { transform: translate(195px, -210px) rotate(36deg) scale(0.92); opacity: 0; }
+    @keyframes topCapRipLaunch {
+      0%   { transform: translate(var(--cap-x, 0px), var(--cap-y, 0px)) rotate(var(--cap-r, 0deg)); opacity: 1; animation-timing-function: ease-in; }
+      29%  { transform: translate(calc(var(--d, 1) * 11px), -13px) rotate(calc(var(--d, 1) * 5deg)); opacity: 1; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+      58%  { transform: translate(calc(var(--d, 1) * 70px), -128px) rotate(calc(var(--d, 1) * 26deg)); opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+      100% { transform: translate(calc(var(--d, 1) * 140px), 70px) rotate(calc(var(--d, 1) * 78deg)); opacity: 0; }
     }
 
-    @keyframes bottomWrapperPeel {
+    @keyframes pouchDropFade {
       0%   { transform: translateY(0) scale(1); opacity: 1; }
-      30%  { transform: translateY(14px) scale(1.05, 0.95); opacity: 1; }
-      100% { transform: translateY(290px) scale(0.94); opacity: 0; }
+      100% { transform: translateY(300px) scale(0.96, 0.9); opacity: 0; }
     }
 
-    @keyframes innerCardsEmerge {
-      0%   { transform: translateY(42px) scale(0.84); opacity: 0; filter: brightness(1.25); }
-      45%  { transform: translateY(-22px) scale(1.04); opacity: 1; filter: brightness(1.06); }
-      100% { transform: translateY(-54px) scale(1.1); opacity: 1; filter: brightness(1); }
+    @keyframes deckRise {
+      0%   { transform: translateY(46px) scale(0.84); opacity: 0; }
+      30%  { opacity: 1; }
+      100% { transform: translateY(-46px) scale(1.07); opacity: 1; }
     }
 
     @keyframes fanCardLeft {
-      0%   { transform: translate(0, 20px) rotate(0deg) scale(0.85); opacity: 0; }
-      100% { transform: translate(-44px, -18px) rotate(-14deg) scale(0.96); opacity: 1; }
+      0%   { transform: translate(0, 24px) rotate(0deg) scale(0.85); opacity: 0; }
+      100% { transform: perspective(700px) translate(-46px, -22px) rotateY(16deg) rotate(-13deg) scale(0.97); opacity: 1; }
     }
 
     @keyframes fanCardRight {
-      0%   { transform: translate(0, 20px) rotate(0deg) scale(0.85); opacity: 0; }
-      100% { transform: translate(44px, -18px) rotate(14deg) scale(0.96); opacity: 1; }
+      0%   { transform: translate(0, 24px) rotate(0deg) scale(0.85); opacity: 0; }
+      100% { transform: perspective(700px) translate(46px, -22px) rotateY(-16deg) rotate(13deg) scale(0.97); opacity: 1; }
     }
 
-    .pack-ripping {
-      animation: packSwellShake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+    .pack-ripping { overflow: visible; }
+
+    .foil-pack.pack-ripping {
+      animation: packTensionSquash 0.42s linear forwards;
+      transform-origin: 50% 85%;
+      background: transparent;
+      box-shadow: none;
+      transition: background-color 0.1s linear 0.17s, box-shadow 0.1s linear 0.17s;
     }
 
     .pack-ripping .pack-top-cap {
-      animation: topCapLaunch 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards !important;
+      animation: topCapRipLaunch 0.38s linear forwards !important;
+      transform-origin: 50% 100%;
     }
 
-    .pack-peeling .pack-body-shell {
-      animation: bottomWrapperPeel 0.54s cubic-bezier(0.32, 0, 0.67, 0) forwards;
+    .pack-ripping .pack-body-shell {
+      border-radius: 0 0 14px 14px;
+      animation: pouchDropFade 0.21s cubic-bezier(0.5, 0, 0.9, 0.6) 0.17s forwards;
     }
 
-    .pack-peeling .pack-inner-deck {
-      animation: innerCardsEmerge 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .pack-ripping .pack-inner-deck {
+      animation: deckRise 0.25s cubic-bezier(0.22, 1, 0.36, 1) 0.13s forwards;
     }
 
-    .pack-peeling .pack-fan-left {
-      animation: fanCardLeft 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+    .pack-ripping .pack-fan-left {
+      animation: fanCardLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
     }
 
-    .pack-peeling .pack-fan-right {
-      animation: fanCardRight 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+    .pack-ripping .pack-fan-right {
+      animation: fanCardRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+    }
+
+    /* Reduced motion: no shake/flight; a quick cross-fade only */
+    @media (prefers-reduced-motion: reduce) {
+      .foil-pack.pack-ripping,
+      .pack-ripping .pack-top-cap,
+      .pack-ripping .pack-body-shell,
+      .pack-ripping .pack-inner-deck,
+      .pack-ripping .pack-fan-left,
+      .pack-ripping .pack-fan-right {
+        animation: none !important;
+      }
+      .foil-pack.pack-ripping { transition: opacity 0.15s linear; opacity: 0; }
     }
 
     /* ============================================================
@@ -1667,6 +1694,8 @@
     let carouselAnimFrame = null;
     let audioCtx = null;
     let lastTearCrinkleTime = 0;
+    let carouselReveal = 1;   // 0 = cards stacked, 1 = full ring
+    let revealFrame = null;
 
     function playSound(type) {
       try {
@@ -2114,6 +2143,13 @@
           cap.style.transformOrigin = dir === 1 ? "right bottom" : "left bottom";
           cap.style.transform = `translate(${dir * progress * 14}px, ${-progress * 16}px) rotate(${dir * progress * 7}deg)`;
         }
+        // Tension: pack resists upward + foil crinkle micro-shake that grows with progress
+        if (packEl && !prefersReducedMotion()) {
+          const jx = (Math.random() - 0.5) * 3.2 * progress;
+          const jr = (Math.random() - 0.5) * 1.6 * progress;
+          packEl.style.transition = "none";
+          packEl.style.transform = `translate(${jx.toFixed(2)}px, ${(-progress * 6).toFixed(2)}px) rotate(${jr.toFixed(2)}deg) scale(${1 + progress * 0.012}, ${1 - progress * 0.008})`;
+        }
 
         const nowMs = performance.now();
         if (progress > 0.08 && nowMs - lastTearCrinkleTime > 55) {
@@ -2170,9 +2206,23 @@
           if (slit) slit.style.width = "0%";
           if (handle) handle.style.transform = "translateX(0px)";
           if (cap) cap.style.transform = "translate(0px, 0px) rotate(0deg)";
+          const packEl = document.getElementById(`foil-pack-${idx}`);
+          if (packEl) {
+            packEl.style.transition = "transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)";
+            packEl.style.transform = "";
+          }
         }
       }
     });
+
+    // Timeline (ms) — aligned with the "rip" synth: crinkle 0-110, tear 110-450 (peak ~280), slide 330-610
+    const RIP_SWAP_MS = 380;      // pack -> carousel hand-off (cap/pouch/deck anims end here)
+    const REVEAL_MS = 420;        // card fan-out into the ring (total ~800ms)
+    const REVEAL_EASE = [0.22, 1, 0.36, 1];
+
+    function prefersReducedMotion() {
+      return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
 
     function triggerPackRip() {
       if (state.isRipping) return;
@@ -2180,24 +2230,75 @@
       const idx = state.selectedPackIndex;
       const packEl = document.getElementById(`foil-pack-${idx}`);
       const slit = document.getElementById(`tear-slit-${idx}`);
+      const reduced = prefersReducedMotion();
       if (slit) {
-        slit.style.transition = "width 0.16s ease-out";
+        slit.style.transition = "width 0.11s ease-out";
         slit.style.width = "100%";
       }
 
       playSound("rip");
 
       if (packEl) {
+        // Continue seamlessly from whatever pose the drag left the pack/cap in
+        const p = gesture.tearProgress || 0;
+        const d = gesture.tearDir || 1;
+        packEl.style.transition = "";
+        packEl.style.transform = "";
+        packEl.style.setProperty("--d", d);
+        packEl.style.setProperty("--lift", `${(-p * 6).toFixed(1)}px`);
+        packEl.style.setProperty("--cap-x", `${(d * p * 14).toFixed(1)}px`);
+        packEl.style.setProperty("--cap-y", `${(-p * 16).toFixed(1)}px`);
+        packEl.style.setProperty("--cap-r", `${(d * p * 7).toFixed(1)}deg`);
+        const cap = packEl.querySelector(".pack-top-cap");
+        if (cap) {
+          cap.style.transition = "none";
+          cap.style.transform = "";
+          cap.style.transformOrigin = d === 1 ? "right bottom" : "left bottom";
+        }
         packEl.classList.add("pack-ripping");
-        setTimeout(() => {
-          packEl.classList.add("pack-peeling");
-        }, 170);
       }
+      gesture.tearProgress = 0;
 
       setTimeout(() => {
         state.isRipping = false;
-        enterCarouselStage();
-      }, 760);
+        enterCarouselStage(null, true);
+      }, reduced ? 160 : RIP_SWAP_MS);
+    }
+
+    function makeBezier(x1, y1, x2, y2) {
+      const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+      const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+      const sx = (t) => ((ax * t + bx) * t + cx) * t;
+      const sy = (t) => ((ay * t + by) * t + cy) * t;
+      return (x) => {
+        let lo = 0, hi = 1, t = x;
+        for (let i = 0; i < 20; i++) {
+          const v = sx(t);
+          if (Math.abs(v - x) < 1e-4) break;
+          if (v < x) lo = t; else hi = t;
+          t = (lo + hi) / 2;
+        }
+        return sy(t);
+      };
+    }
+
+    // Fans the stacked cards out into the 3D ring (ease = cubic-bezier(0.22, 1, 0.36, 1))
+    function playCarouselReveal() {
+      if (revealFrame) cancelAnimationFrame(revealFrame);
+      if (prefersReducedMotion()) {
+        carouselReveal = 1;
+        updateCarouselVisuals();
+        return;
+      }
+      const ease = makeBezier(...REVEAL_EASE);
+      const start = performance.now();
+      function tick(now) {
+        const p = Math.min(1, (now - start) / REVEAL_MS);
+        carouselReveal = ease(p);
+        updateCarouselVisuals();
+        revealFrame = p < 1 ? requestAnimationFrame(tick) : null;
+      }
+      revealFrame = requestAnimationFrame(tick);
     }
 
     function resetToPackStage() {
@@ -2223,7 +2324,9 @@
       return window.innerWidth < 640 ? 235 : 298;
     }
 
-    function enterCarouselStage(packIdx = null) {
+    function enterCarouselStage(packIdx = null, withReveal = false) {
+      if (revealFrame) { cancelAnimationFrame(revealFrame); revealFrame = null; }
+      carouselReveal = withReveal && !prefersReducedMotion() ? 0 : 1;
       if (packIdx !== null) {
         state.selectedPackIndex = packIdx;
       }
@@ -2238,6 +2341,7 @@
 
       renderCarouselPhaseTabs();
       buildCarouselCards();
+      if (withReveal) playCarouselReveal();
     }
 
     function renderCarouselPhaseTabs() {
@@ -2359,7 +2463,10 @@
           slot.style.filter = slot.classList.contains("is-lifting") ? "brightness(0.92)" : `brightness(${brightness.toFixed(3)})`;
           slot.style.pointerEvents = "auto";
           slot.style.zIndex = Math.round(50 - absAngle);
-          slot.style.transform = `rotateY(${wrapped}deg) translateZ(${radius}px) scale(${scale.toFixed(3)})`;
+          const rv = carouselReveal;
+          slot.style.transform = rv >= 1
+            ? `rotateY(${wrapped}deg) translateZ(${radius}px) scale(${scale.toFixed(3)})`
+            : `translateY(${((1 - rv) * 28).toFixed(1)}px) rotateY(${(wrapped * rv).toFixed(2)}deg) translateZ(${(radius * rv).toFixed(1)}px) scale(${(scale * (0.9 + 0.1 * rv)).toFixed(3)})`;
         }
       });
 
