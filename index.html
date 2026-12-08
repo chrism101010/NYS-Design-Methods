@@ -836,7 +836,6 @@
 
       <!-- Interactive Deck & My Hand Mechanic Callout -->
       <div class="my-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-gray-900 text-white flex items-center justify-center shrink-0 shadow-sm" id="welcome-hand-icon"></div>
         <div class="text-xs sm:text-[13px] text-gray-700 leading-relaxed">
           <div class="font-display font-extrabold text-gray-900 text-sm mb-0.5">How to Build Your Project Deck</div>
           Swipe across the 5 phase booster packs and tear open the top foil strip to explore all 29 method cards. <strong class="text-gray-900">Drag cards directly down into "My Hand"</strong> (or tap <span class="font-semibold">+ Add to Hand</span>) to sequence your custom workshop or project plan, then <strong class="text-gray-900">Print Cards</strong> as physical 3.5" × 5" cards.
@@ -855,7 +854,7 @@
           <a href="https://on.ny.gov/designmethods" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-[#EC6434] hover:text-[#c9501f] underline underline-offset-2 transition">on.ny.gov/designmethods</a>
         </div>
 
-        <button onclick="closeWelcomeModal()" class="w-full sm:w-auto px-7 py-3 rounded-full bg-gray-900 hover:bg-gray-800 text-white font-display font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+        <button onclick="closeWelcomeModal()" class="w-full sm:w-auto px-7 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-display font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
           <span>Start Ripping Packs</span>
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
         </button>
@@ -2142,7 +2141,6 @@
     function renderWelcomeModal() {
       document.getElementById("welcome-emblem").innerHTML = getNYSDesignMethodsLockupSVG(20);
       document.getElementById("welcome-its-lockup").innerHTML = getITSLockupSVG(24);
-      document.getElementById("welcome-hand-icon").innerHTML = getHandHoldingCardsSVG(24);
       document.getElementById("welcome-phases-list").innerHTML = DECK_DATA.packs.map((p) => `
         <div class="flex items-start gap-3">
           <div class="mt-0.5 shrink-0">${getPhaseShapeSVG(p.shape, p.color, 24, false)}</div>
