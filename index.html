@@ -834,13 +834,16 @@
         <!-- Rendered by JS -->
       </div>
 
-      <!-- Interactive Deck & My Hand Mechanic Callout -->
-      <div class="my-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
-        <div class="text-xs sm:text-[13px] text-gray-700 leading-relaxed">
-          <div class="font-display font-extrabold text-gray-900 text-sm mb-0.5">How to Build Your Project Deck</div>
+      <!-- Interactive Deck & My Hand Mechanic Callout (collapsible) -->
+      <details class="group my-3 rounded-2xl bg-slate-50 border border-slate-200/90">
+        <summary class="flex items-center justify-between gap-3 px-4 py-3 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
+          <span class="font-display font-extrabold text-gray-900 text-sm">How to Build Your Project Deck</span>
+          <svg class="w-4 h-4 text-gray-500 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </summary>
+        <div class="px-4 pb-4 text-xs sm:text-[13px] text-gray-700 leading-relaxed">
           Swipe across the 5 phase booster packs and tear open the top foil strip to explore all 29 method cards. <strong class="text-gray-900">Drag cards directly down into "My Hand"</strong> (or tap <span class="font-semibold">+ Add to Hand</span>) to sequence your custom workshop or project plan, then <strong class="text-gray-900">Print Cards</strong> as physical 3.5" × 5" cards.
         </div>
-      </div>
+      </details>
 
       <!-- Animated demo: how to add a card to My Hand -->
       <div id="hand-demo" class="mb-4" aria-hidden="true"></div>
