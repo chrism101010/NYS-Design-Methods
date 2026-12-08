@@ -560,27 +560,8 @@
       filter: drop-shadow(0 2px 3px rgba(15,23,42,.35)); }
     .hd-fly { position: absolute; z-index: 8; width: 40px; height: 54px; margin: -27px 0 0 -20px; border-radius: 7px; background: #fff; border: 1px solid #E5E7EB;
       border-top: 6px solid #EC6434; box-shadow: 0 6px 14px -4px rgba(15,23,42,.4); opacity: 0; pointer-events: none; }
-    .hd-steps { display: flex; gap: 6px; margin-top: 10px; }
-    .hd-steps div { flex: 1; display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 10px; border: 1px solid #E5E7EB; background: #fff;
-      color: #6B7280; font: 700 11px/1.2 Inter, sans-serif; }
-    .hd-steps b { flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: #E5E7EB; color: #4B5563; font-size: 10px; }
-    .hd-tab { padding: 5px 12px; border-radius: 999px; font: 700 11px/1 Inter, sans-serif; border: 1px solid #D1D5DB; background: #fff; color: #4B5563; transition: all .2s; }
-    .hd-tab[aria-selected="true"] { background: #111827; border-color: #111827; color: #fff; }
-
     .hd .hd-card.front, .hd .hd-cursor, .hd .hd-btn, .hd .hd-btn .add, .hd .hd-btn .rem, .hd .hd-ripple, .hd .hd-fly, .hd .hd-dock,
-    .hd .hd-chip, .hd .hd-count .c0, .hd .hd-count .c1, .hd-steps div, .hd-steps b { animation-duration: var(--T); animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
-    @keyframes hdStepA { 0%,14% { background:#111827; color:#fff; border-color:#111827; } 15%,100% { background:#fff; color:#6B7280; border-color:#E5E7EB; } }
-    @keyframes hdStepB { 0%,14% { background:#fff; color:#6B7280; border-color:#E5E7EB; } 15%,56% { background:#111827; color:#fff; border-color:#111827; } 57%,100% { background:#fff; color:#6B7280; border-color:#E5E7EB; } }
-    @keyframes hdStepC { 0%,56% { background:#fff; color:#6B7280; border-color:#E5E7EB; } 57%,92% { background:#10B981; color:#fff; border-color:#10B981; } 93%,100% { background:#fff; color:#6B7280; border-color:#E5E7EB; } }
-    @keyframes hdBadgeA { 0%,14% { background:#fff; color:#111827; } 15%,100% { background:#E5E7EB; color:#4B5563; } }
-    @keyframes hdBadgeB { 0%,14% { background:#E5E7EB; color:#4B5563; } 15%,56% { background:#fff; color:#111827; } 57%,100% { background:#E5E7EB; color:#4B5563; } }
-    @keyframes hdBadgeC { 0%,56% { background:#E5E7EB; color:#4B5563; } 57%,92% { background:#fff; color:#065F46; } 93%,100% { background:#E5E7EB; color:#4B5563; } }
-    .hd-demo-run .hd-steps div:nth-child(1) { animation-name: hdStepA; }
-    .hd-demo-run .hd-steps div:nth-child(2) { animation-name: hdStepB; }
-    .hd-demo-run .hd-steps div:nth-child(3) { animation-name: hdStepC; }
-    .hd-demo-run .hd-steps div:nth-child(1) b { animation-name: hdBadgeA; }
-    .hd-demo-run .hd-steps div:nth-child(2) b { animation-name: hdBadgeB; }
-    .hd-demo-run .hd-steps div:nth-child(3) b { animation-name: hdBadgeC; }
+    .hd .hd-chip, .hd .hd-count .c0, .hd .hd-count .c1 { animation-duration: var(--T); animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
 
     /* ---- Scene 1: drag the front card down into My Hand ---- */
     .hd-demo-run [data-scene="drag"] .hd-card.front { animation-name: hdDragCard; }
@@ -665,7 +646,7 @@
     @keyframes hdTapLblRem { 0%,41% { opacity: 0; } 42%,93% { opacity: 1; } 94%,100% { opacity: 0; } }
 
     @media (prefers-reduced-motion: reduce) {
-      .hd *, .hd-steps * { animation: none !important; }
+      .hd * { animation: none !important; }
       .hd-chip { opacity: 1; } .hd-count .c0 { opacity: 0; } .hd-count .c1 { opacity: 1; }
     }
 
@@ -853,19 +834,6 @@
         <!-- Rendered by JS -->
       </div>
 
-      <!-- Animated demo: how to add a card to My Hand -->
-      <div class="mt-4">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <div class="font-display font-extrabold text-gray-900 text-sm">How to add a card to My Hand</div>
-          <div class="flex items-center gap-1.5" role="tablist" aria-label="Add card method">
-            <button id="hd-tab-drag" role="tab" class="hd-tab" onclick="setHandDemoScene('drag', true)">Drag it down</button>
-            <button id="hd-tab-tap" role="tab" class="hd-tab" onclick="setHandDemoScene('tap', true)">Tap + Add</button>
-          </div>
-        </div>
-        <div id="hand-demo" aria-hidden="true"></div>
-        <div id="hand-demo-steps" class="hd-steps"></div>
-      </div>
-
       <!-- Interactive Deck & My Hand Mechanic Callout -->
       <div class="my-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
         <div class="w-11 h-11 rounded-xl bg-gray-900 text-white flex items-center justify-center shrink-0 shadow-sm" id="welcome-hand-icon"></div>
@@ -874,6 +842,9 @@
           Swipe across the 5 phase booster packs and tear open the top foil strip to explore all 29 method cards. <strong class="text-gray-900">Drag cards directly down into "My Hand"</strong> (or tap <span class="font-semibold">+ Add to Hand</span>) to sequence your custom workshop or project plan, then <strong class="text-gray-900">Print Cards</strong> as physical 3.5" × 5" cards.
         </div>
       </div>
+
+      <!-- Animated demo: how to add a card to My Hand -->
+      <div id="hand-demo" class="mb-4" aria-hidden="true"></div>
 
       <!-- Footer + Start CTA -->
       <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -2187,10 +2158,6 @@
 
 
     // ---- Welcome modal: animated "add a card to My Hand" demo ----
-    const HAND_DEMO_STEPS = {
-      drag: ["Press and hold a card", "Drag it down to My Hand", "Let go to drop it in"],
-      tap: ["Pick a card", "Tap + Add to Hand", "It lands in My Hand"]
-    };
     let handDemoScene = "drag";
     let handDemoTimer = null;
 
@@ -2220,31 +2187,26 @@
         </div>`;
     }
 
-    function setHandDemoScene(scene, manual) {
+    function setHandDemoScene(scene) {
       handDemoScene = scene;
       const stage = document.getElementById("hd-stage");
       if (!stage) return;
       stage.dataset.scene = scene;
-      document.getElementById("hd-tab-drag").setAttribute("aria-selected", scene === "drag");
-      document.getElementById("hd-tab-tap").setAttribute("aria-selected", scene === "tap");
-      document.getElementById("hand-demo-steps").innerHTML =
-        HAND_DEMO_STEPS[scene].map((t, i) => `<div><b>${i + 1}</b><span>${t}</span></div>`).join("");
       // Restart the CSS timeline from 0
       const root = document.getElementById("welcome-modal");
       root.classList.remove("hd-demo-run");
       void root.offsetWidth;
       root.classList.add("hd-demo-run");
-      if (manual) startHandDemoTimer();
     }
 
     function startHandDemoTimer() {
       clearInterval(handDemoTimer);
-      handDemoTimer = setInterval(() => setHandDemoScene(handDemoScene === "drag" ? "tap" : "drag", false), 14000);
+      handDemoTimer = setInterval(() => setHandDemoScene(handDemoScene === "drag" ? "tap" : "drag"), 14000);
     }
 
     function startHandDemo() {
       if (!document.getElementById("hd-stage")) buildHandDemo();
-      setHandDemoScene("drag", false);
+      setHandDemoScene("drag");
       startHandDemoTimer();
     }
 
