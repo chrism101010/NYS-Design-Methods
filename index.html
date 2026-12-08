@@ -521,6 +521,135 @@
     }
     body.hand-dragging { touch-action: none; overscroll-behavior: none; }
 
+
+    /* ============================================================
+       WELCOME MODAL: "ADD A CARD TO YOUR HAND" ANIMATED DEMO
+       ============================================================ */
+    .hd { --T: 7s; position: relative; height: 236px; border-radius: 18px; overflow: hidden; background: #E9ECF1;
+      background-image: radial-gradient(rgba(100,116,139,.22) 1px, transparent 1px); background-size: 14px 14px;
+      border: 1px solid #E2E8F0; user-select: none; }
+    .hd * { box-sizing: border-box; }
+    .hd-card { position: absolute; top: 12px; left: 50%; width: 84px; height: 112px; margin-left: 0; transform: translate(-50%, 0);
+      background: #fff; border-radius: 10px; border: 1px solid #E5E7EB; padding: 7px; box-shadow: 0 6px 16px -6px rgba(15,23,42,.3); }
+    .hd-card.side { transform: translate(calc(-50% + var(--dx)), 6px) scale(.84); opacity: .8; z-index: 0; }
+    .hd-card.front { z-index: 8; }
+    .hd-card .ph { display: flex; align-items: center; gap: 4px; font: 800 7px/1 'Plus Jakarta Sans', sans-serif; padding-bottom: 5px; border-bottom: 1px solid #E5E7EB; }
+    .hd-card .ph i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+    .hd-card .tt { font: 800 11px/1.1 'Plus Jakarta Sans', sans-serif; margin: 7px 0 6px; }
+    .hd-card .ln { height: 3px; border-radius: 2px; background: #E5E7EB; margin-bottom: 4px; }
+    .hd-btn { position: absolute; top: 134px; left: 50%; transform: translateX(-50%); z-index: 6; display: grid; place-items: center;
+      width: 132px; height: 26px; border-radius: 999px; font: 700 10px/1 Inter, sans-serif; background: #111827; color: #fff;
+      border: 1px solid #111827; box-shadow: 0 2px 6px rgba(15,23,42,.25); }
+    .hd-btn span { grid-area: 1 / 1; white-space: nowrap; }
+    .hd-btn .rem { opacity: 0; }
+    .hd-ripple { position: absolute; top: 147px; left: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
+      border: 2px solid #2563EB; opacity: 0; z-index: 7; pointer-events: none; }
+    .hd-dock { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: rgba(255,255,255,.96); border-top: 1px solid #D1D5DB;
+      display: flex; align-items: center; gap: 7px; padding: 0 12px; z-index: 4; }
+    .hd-dock .ic { width: 26px; height: 26px; border-radius: 8px; background: #111827; color: #fff; display: grid; place-items: center; flex-shrink: 0; }
+    .hd-dock .lb { font: 800 11px/1 'Plus Jakarta Sans', sans-serif; color: #111827; }
+    .hd-count { display: grid; min-width: 18px; height: 18px; border-radius: 999px; background: #DBEAFE; color: #1E40AF; font: 800 10px/1 Inter, sans-serif; place-items: center; }
+    .hd-count span { grid-area: 1 / 1; }
+    .hd-count .c1 { opacity: 0; }
+    .hd-slot { position: absolute; left: calc(50% + 16px); top: 8px; width: 96px; height: 30px; border-radius: 8px; border: 1.5px dashed #CBD5E1; }
+    .hd-chip { position: absolute; left: calc(50% + 16px); top: 8px; width: 96px; height: 30px; border-radius: 8px; background: #fff; border: 1px solid #E5E7EB;
+      box-shadow: 0 3px 8px -3px rgba(15,23,42,.3); display: flex; align-items: center; gap: 5px; padding: 0 7px; opacity: 0;
+      font: 800 9px/1 'Plus Jakarta Sans', sans-serif; color: #EC6434; }
+    .hd-chip i { width: 4px; height: 18px; border-radius: 2px; background: #EC6434; display: block; flex-shrink: 0; }
+    .hd-cursor { position: absolute; z-index: 9; width: 24px; height: 24px; margin: -3px 0 0 -5px; opacity: 0; pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(15,23,42,.35)); }
+    .hd-fly { position: absolute; z-index: 8; width: 40px; height: 54px; margin: -27px 0 0 -20px; border-radius: 7px; background: #fff; border: 1px solid #E5E7EB;
+      border-top: 6px solid #EC6434; box-shadow: 0 6px 14px -4px rgba(15,23,42,.4); opacity: 0; pointer-events: none; }
+    .hd .hd-card.front, .hd .hd-cursor, .hd .hd-btn, .hd .hd-btn .add, .hd .hd-btn .rem, .hd .hd-ripple, .hd .hd-fly, .hd .hd-dock,
+    .hd .hd-chip, .hd .hd-count .c0, .hd .hd-count .c1 { animation-duration: var(--T); animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+
+    /* ---- Scene 1: drag the front card down into My Hand ---- */
+    .hd-demo-run [data-scene="drag"] .hd-card.front { animation-name: hdDragCard; }
+    .hd-demo-run [data-scene="drag"] .hd-cursor { animation-name: hdDragCursor; }
+    .hd-demo-run [data-scene="drag"] .hd-dock { animation-name: hdDragDock; }
+    .hd-demo-run [data-scene="drag"] .hd-chip { animation-name: hdChip; }
+    .hd-demo-run [data-scene="drag"] .hd-count .c0 { animation-name: hdCount0; }
+    .hd-demo-run [data-scene="drag"] .hd-count .c1 { animation-name: hdCount1; }
+    .hd-demo-run [data-scene="drag"] .hd-btn { animation-name: hdBtnBg; animation-timing-function: step-end; }
+    .hd-demo-run [data-scene="drag"] .hd-btn .add { animation-name: hdLblAdd; animation-timing-function: step-end; }
+    .hd-demo-run [data-scene="drag"] .hd-btn .rem { animation-name: hdLblRem; animation-timing-function: step-end; }
+    @keyframes hdDragCard {
+      0%,12% { transform: translate(-50%,0) scale(1); opacity: 1; box-shadow: 0 6px 16px -6px rgba(15,23,42,.3); }
+      17% { transform: translate(-50%,-5px) scale(1.06) rotate(1.5deg); box-shadow: 0 22px 34px -10px rgba(15,23,42,.45); }
+      54% { transform: translate(calc(-50% + 64px),152px) scale(.86) rotate(-4deg); opacity: 1; box-shadow: 0 22px 34px -10px rgba(15,23,42,.45); }
+      59% { transform: translate(calc(-50% + 64px),160px) scale(.45) rotate(0deg); opacity: 0; }
+      93% { transform: translate(calc(-50% + 64px),160px) scale(.45); opacity: 0; }
+      93.5% { transform: translate(-50%,0) scale(1); opacity: 0; }
+      100% { transform: translate(-50%,0) scale(1); opacity: 1; }
+    }
+    @keyframes hdDragCursor {
+      0% { opacity: 0; left: calc(50% + 74px); top: 112px; transform: scale(1); }
+      9% { opacity: 1; left: calc(50% + 14px); top: 70px; transform: scale(1); }
+      13% { left: calc(50% + 14px); top: 70px; transform: scale(.82); }
+      54% { opacity: 1; left: calc(50% + 78px); top: 222px; transform: scale(.82); }
+      60% { opacity: 1; left: calc(50% + 78px); top: 222px; transform: scale(1); }
+      68%,100% { opacity: 0; left: calc(50% + 90px); top: 226px; transform: scale(1); }
+    }
+    @keyframes hdDragDock {
+      0%,36% { background: rgba(255,255,255,.96); border-top-color: #D1D5DB; box-shadow: none; }
+      42%,58% { background: rgba(236,253,245,.99); border-top-color: #10B981; box-shadow: 0 -10px 28px rgba(16,185,129,.35); }
+      66%,100% { background: rgba(255,255,255,.96); border-top-color: #D1D5DB; box-shadow: none; }
+    }
+    @keyframes hdChip {
+      0%,57% { opacity: 0; transform: scale(.55); }
+      61% { opacity: 1; transform: scale(1.1); }
+      65%,92% { opacity: 1; transform: scale(1); }
+      96%,100% { opacity: 0; transform: scale(.9); }
+    }
+    @keyframes hdCount0 { 0%,57% { opacity: 1; } 58%,93% { opacity: 0; } 94%,100% { opacity: 1; } }
+    @keyframes hdCount1 { 0%,57% { opacity: 0; transform: scale(.6); } 61% { opacity: 1; transform: scale(1.35); } 66%,93% { opacity: 1; transform: scale(1); } 94%,100% { opacity: 0; } }
+    @keyframes hdBtnBg { 0%,57% { background:#111827; color:#fff; border-color:#111827; } 58%,93% { background:#fff; color:#111827; border-color:#D1D5DB; } 94%,100% { background:#111827; color:#fff; border-color:#111827; } }
+    @keyframes hdLblAdd { 0%,57% { opacity: 1; } 58%,93% { opacity: 0; } 94%,100% { opacity: 1; } }
+    @keyframes hdLblRem { 0%,57% { opacity: 0; } 58%,93% { opacity: 1; } 94%,100% { opacity: 0; } }
+
+    /* ---- Scene 2: tap "+ Add to Hand" and the card flies in ---- */
+    .hd-demo-run [data-scene="tap"] .hd-card.front { animation-name: hdTapCard; }
+    .hd-demo-run [data-scene="tap"] .hd-cursor { animation-name: hdTapCursor; }
+    .hd-demo-run [data-scene="tap"] .hd-ripple { animation-name: hdRipple; animation-timing-function: ease-out; }
+    .hd-demo-run [data-scene="tap"] .hd-fly { animation-name: hdFly; }
+    .hd-demo-run [data-scene="tap"] .hd-dock { animation-name: hdTapDock; }
+    .hd-demo-run [data-scene="tap"] .hd-chip { animation-name: hdChip; }
+    .hd-demo-run [data-scene="tap"] .hd-count .c0 { animation-name: hdCount0; }
+    .hd-demo-run [data-scene="tap"] .hd-count .c1 { animation-name: hdCount1; }
+    .hd-demo-run [data-scene="tap"] .hd-btn { animation-name: hdTapBtnBg; animation-timing-function: step-end; }
+    .hd-demo-run [data-scene="tap"] .hd-btn .add { animation-name: hdTapLblAdd; animation-timing-function: step-end; }
+    .hd-demo-run [data-scene="tap"] .hd-btn .rem { animation-name: hdTapLblRem; animation-timing-function: step-end; }
+    @keyframes hdTapCard { 0%,40% { transform: translate(-50%,0) scale(1); } 46% { transform: translate(-50%,-7px) scale(1.05); } 56%,100% { transform: translate(-50%,0) scale(1); } }
+    @keyframes hdTapCursor {
+      0% { opacity: 0; left: calc(50% + 120px); top: 196px; transform: scale(1); }
+      9% { opacity: 1; left: calc(50% + 100px); top: 178px; transform: scale(1); }
+      36% { opacity: 1; left: calc(50% + 14px); top: 151px; transform: scale(1); }
+      40% { left: calc(50% + 14px); top: 151px; transform: scale(.8); }
+      45% { left: calc(50% + 14px); top: 151px; transform: scale(1); }
+      62% { opacity: 1; left: calc(50% + 14px); top: 151px; }
+      70%,100% { opacity: 0; left: calc(50% + 40px); top: 160px; }
+    }
+    @keyframes hdRipple { 0%,39% { opacity: 0; transform: scale(.4); } 41% { opacity: .65; transform: scale(.6); } 54%,100% { opacity: 0; transform: scale(2.6); } }
+    @keyframes hdFly {
+      0%,43% { opacity: 0; left: 50%; top: 68px; transform: scale(1) rotate(0deg); }
+      45% { opacity: 1; left: 50%; top: 68px; transform: scale(1) rotate(0deg); }
+      58% { opacity: 1; left: calc(50% + 64px); top: 213px; transform: scale(.4) rotate(-6deg); }
+      60%,100% { opacity: 0; left: calc(50% + 64px); top: 213px; transform: scale(.3); }
+    }
+    @keyframes hdTapDock {
+      0%,44% { background: rgba(255,255,255,.96); border-top-color: #D1D5DB; box-shadow: none; }
+      50%,60% { background: rgba(236,253,245,.99); border-top-color: #10B981; box-shadow: 0 -10px 28px rgba(16,185,129,.35); }
+      68%,100% { background: rgba(255,255,255,.96); border-top-color: #D1D5DB; box-shadow: none; }
+    }
+    @keyframes hdTapBtnBg { 0%,41% { background:#111827; color:#fff; border-color:#111827; } 42%,93% { background:#fff; color:#111827; border-color:#D1D5DB; } 94%,100% { background:#111827; color:#fff; border-color:#111827; } }
+    @keyframes hdTapLblAdd { 0%,41% { opacity: 1; } 42%,93% { opacity: 0; } 94%,100% { opacity: 1; } }
+    @keyframes hdTapLblRem { 0%,41% { opacity: 0; } 42%,93% { opacity: 1; } 94%,100% { opacity: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hd * { animation: none !important; }
+      .hd-chip { opacity: 1; } .hd-count .c0 { opacity: 0; } .hd-count .c1 { opacity: 1; }
+    }
+
     @keyframes cardDealIn {
       from {
         opacity: 0;
@@ -707,12 +836,14 @@
 
       <!-- Interactive Deck & My Hand Mechanic Callout -->
       <div class="my-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
-        <div class="w-11 h-11 rounded-xl bg-gray-900 text-white flex items-center justify-center shrink-0 shadow-sm" id="welcome-hand-icon"></div>
         <div class="text-xs sm:text-[13px] text-gray-700 leading-relaxed">
           <div class="font-display font-extrabold text-gray-900 text-sm mb-0.5">How to Build Your Project Deck</div>
           Swipe across the 5 phase booster packs and tear open the top foil strip to explore all 29 method cards. <strong class="text-gray-900">Drag cards directly down into "My Hand"</strong> (or tap <span class="font-semibold">+ Add to Hand</span>) to sequence your custom workshop or project plan, then <strong class="text-gray-900">Print Cards</strong> as physical 3.5" × 5" cards.
         </div>
       </div>
+
+      <!-- Animated demo: how to add a card to My Hand -->
+      <div id="hand-demo" class="mb-4" aria-hidden="true"></div>
 
       <!-- Footer + Start CTA -->
       <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -723,7 +854,7 @@
           <a href="https://on.ny.gov/designmethods" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-[#EC6434] hover:text-[#c9501f] underline underline-offset-2 transition">on.ny.gov/designmethods</a>
         </div>
 
-        <button onclick="closeWelcomeModal()" class="w-full sm:w-auto px-7 py-3 rounded-full bg-gray-900 hover:bg-gray-800 text-white font-display font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+        <button onclick="closeWelcomeModal()" class="w-full sm:w-auto px-7 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-display font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
           <span>Start Ripping Packs</span>
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
         </button>
@@ -2010,7 +2141,6 @@
     function renderWelcomeModal() {
       document.getElementById("welcome-emblem").innerHTML = getNYSDesignMethodsLockupSVG(20);
       document.getElementById("welcome-its-lockup").innerHTML = getITSLockupSVG(24);
-      document.getElementById("welcome-hand-icon").innerHTML = getHandHoldingCardsSVG(24);
       document.getElementById("welcome-phases-list").innerHTML = DECK_DATA.packs.map((p) => `
         <div class="flex items-start gap-3">
           <div class="mt-0.5 shrink-0">${getPhaseShapeSVG(p.shape, p.color, 24, false)}</div>
@@ -2024,16 +2154,78 @@
       `).join("");
     }
 
+
+    // ---- Welcome modal: animated "add a card to My Hand" demo ----
+    let handDemoScene = "drag";
+    let handDemoTimer = null;
+
+    function buildHandDemo() {
+      const mini = (cls, color, phase, title, style) => `
+        <div class="hd-card ${cls}" style="${style || ""}">
+          <div class="ph" style="color:${color}"><i style="background:${color}"></i>${phase}</div>
+          <div class="tt" style="color:${color}">${title}</div>
+          <div class="ln" style="width:92%"></div><div class="ln" style="width:78%"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:55%"></div>
+        </div>`;
+      document.getElementById("hand-demo").innerHTML = `
+        <div class="hd" data-scene="drag" id="hd-stage">
+          ${mini("side", "#2E7BBF", "Strategize.", "Stakeholder Map", "left:calc(50% - 0px);--dx:-92px")}
+          ${mini("side", "#009A6E", "Define.", "Personas", "left:calc(50% - 0px);--dx:92px")}
+          ${mini("front", "#EC6434", "Research.", "Journey Map", "")}
+          <div class="hd-btn"><span class="add">+ Add to Hand</span><span class="rem">Remove From Hand</span></div>
+          <div class="hd-ripple"></div>
+          <div class="hd-fly"></div>
+          <div class="hd-dock">
+            <span class="ic">${typeof getHandHoldingCardsSVG === "function" ? getHandHoldingCardsSVG(15) : ""}</span>
+            <span class="lb">My Hand</span>
+            <span class="hd-count"><span class="c0">0</span><span class="c1">1</span></span>
+            <span class="hd-slot"></span>
+            <span class="hd-chip"><i></i>Journey Map</span>
+          </div>
+          <svg class="hd-cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2 4 7-3 1.5-4-7-5 4z" fill="#fff" stroke="#111827" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>`;
+    }
+
+    function setHandDemoScene(scene) {
+      handDemoScene = scene;
+      const stage = document.getElementById("hd-stage");
+      if (!stage) return;
+      stage.dataset.scene = scene;
+      // Restart the CSS timeline from 0
+      const root = document.getElementById("welcome-modal");
+      root.classList.remove("hd-demo-run");
+      void root.offsetWidth;
+      root.classList.add("hd-demo-run");
+    }
+
+    function startHandDemoTimer() {
+      clearInterval(handDemoTimer);
+      handDemoTimer = setInterval(() => setHandDemoScene(handDemoScene === "drag" ? "tap" : "drag"), 14000);
+    }
+
+    function startHandDemo() {
+      if (!document.getElementById("hd-stage")) buildHandDemo();
+      setHandDemoScene("drag");
+      startHandDemoTimer();
+    }
+
+    function stopHandDemo() {
+      clearInterval(handDemoTimer);
+      handDemoTimer = null;
+      document.getElementById("welcome-modal").classList.remove("hd-demo-run");
+    }
+
     function openWelcomeModal() {
       const modal = document.getElementById("welcome-modal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
+      startHandDemo();
     }
 
     function closeWelcomeModal() {
       const modal = document.getElementById("welcome-modal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
+      stopHandDemo();
     }
 
     document.getElementById("welcome-modal").addEventListener("click", (e) => {
@@ -3602,6 +3794,7 @@
       document.getElementById("header-emblem").innerHTML = getNYSDesignMethodsLockupSVG(24);
       document.getElementById("hand-drawer-icon").innerHTML = getHandHoldingCardsSVG(19);
       renderWelcomeModal();
+      startHandDemo();
       renderPackStage();
       renderHandDrawer();
     };
