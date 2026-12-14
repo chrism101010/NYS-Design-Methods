@@ -1934,7 +1934,7 @@
     };
 
     let carouselAnimFrame = null;
-    // Darker text-safe variants of the phase colours (>= 4.5:1 on white); brand fills/shapes stay unchanged.
+    // Darker variants of the phase colours (>= 4.5:1 against white) for small text and for fills that carry white text; decorative shapes keep the brand colours.
     const PHASE_TEXT_COLORS = { "#2E7BBF": "#256AA6", "#EC6434": "#C2410C", "#009A6E": "#007A58", "#A855C7": "#8E3FB0", "#3B3B82": "#3B3B82" };
     function phaseTextColor(hex) { return PHASE_TEXT_COLORS[String(hex).toUpperCase()] || hex; }
 
@@ -2300,7 +2300,7 @@
       const ctaLabel = document.getElementById("rip-cta-label");
       const activePack = DECK_DATA.packs[state.selectedPackIndex];
 
-      ctaBtn.style.backgroundColor = activePack.color;
+      ctaBtn.style.backgroundColor = phaseTextColor(activePack.color);
       ctaLabel.textContent = `Rip ${activePack.name.replace(".", "")} Pack`;
 
       dotsEl.innerHTML = DECK_DATA.packs.map((p, idx) => {
@@ -2757,7 +2757,7 @@
                 ? "text-white shadow-sm"
                 : "bg-white/90 text-gray-700 border border-gray-200 hover:bg-white"
             }"
-            style="${isActive ? `background-color:${pack.color}` : ""}">
+            style="${isActive ? `background-color:${phaseTextColor(pack.color)}` : ""}">
             ${getPhaseShapeSVG(pack.shape, isActive ? "#FFFFFF" : pack.color, 11, false)}
             <span>${pack.name.replace(".", "")}</span>
           </button>
@@ -3410,7 +3410,7 @@
             onpointerdown="startHandCardReorder(event, ${idx})">
             <div>
               <div class="flex items-center justify-between gap-1 mb-1.5">
-                <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full text-white" style="background:${pack.color}">
+                <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full text-white" style="background:${phaseTextColor(pack.color)}">
                   ${idx + 1}. ${pack.name.replace(".", "")}
                 </span>
                 <button onclick="removeCardFromHand('${card.id}')" title="Remove card" aria-label="Remove ${card.title.replace(/"/g, "&quot;")} from hand" class="p-1 rounded-full text-gray-500 hover:text-red-600 hover:bg-red-50 transition">
