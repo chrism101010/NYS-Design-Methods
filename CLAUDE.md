@@ -9,9 +9,9 @@ It digitizes the **29 New York State Design Methods** cards across **5 design mo
 
 ## 2. Tech Stack & Single-File Architecture
 - **Format:** Single standalone `.html` file (`nys-design-methods.html`) with zero build steps or external local asset dependencies.
-- **Styling:** Tailwind CSS via CDN (`https://cdn.tailwindcss.com`) + custom CSS3 3D transforms, keyframe animations, and `@media print` rules.
+- **Styling:** Tailwind CSS v3 **precompiled and inlined** in `index.html` (`<style id="tailwind-generated">`, no CDN) + custom CSS3 3D transforms, keyframe animations, and `@media print` rules. After adding or changing Tailwind utility classes, regenerate it with `bash scripts/build-tailwind.sh`.
 - **Typography:** Google Fonts (`Plus Jakarta Sans` for headings/lockups, `Inter` for body copy).
-- **Graphics & Logos:** 100% inline vector SVGs (`getNYSDesignMethodsLockupSVG`, `getITSLockupSVG`, `getPhaseShapeSVG`, `getMethodIllustrationSVG`) so nothing breaks in single-file previews, offline sharing, or print sheets.
+- **Graphics & Logos:** Brand lockups and fallback illustrations are inline vector SVGs; method card icons load from `./cards/icons/*.svg` (and the ITS lockup from `./nys_lockup.svg`) and fall back to the inline versions via `onerror` if the files are missing. Originally 100% inline vector SVGs (`getNYSDesignMethodsLockupSVG`, `getITSLockupSVG`, `getPhaseShapeSVG`, `getMethodIllustrationSVG`) so nothing breaks in single-file previews, offline sharing, or print sheets.
 - **Audio:** Procedural Web Audio API synthesizer (`playSound()`) generating realistic 3-stage Mylar foil crinkling, serrated tear-strip ripping, cardstock deck sliding, and UI ticks.
 
 ---
