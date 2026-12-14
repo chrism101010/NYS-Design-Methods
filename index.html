@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>New York State Design Methods — Interactive Booster Deck</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -448,6 +448,13 @@
     .hand-drawer.is-collapsed {
       transform: translateY(calc(100% - 58px));
     }
+    /* Keyboard focus visibility (WCAG 2.4.7) */
+    :focus-visible {
+      outline: 3px solid #0E324F;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.9);
+    }
+    [inert] { pointer-events: none; }
     .hand-drawer.drop-target-active {
       border-top-color: #10B981;
       box-shadow: 0 -16px 44px rgba(16, 185, 129, 0.34);
@@ -724,10 +731,11 @@
   <!-- ============================================================
        TOP NAVIGATION / STUDIO HEADER
        ============================================================ -->
+  <h1 class="sr-only">New York State Design Methods — Interactive Booster Deck</h1>
   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gray-200/80">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
       <!-- Brand Lockup -->
-      <button onclick="resetToPackStage()" class="flex items-center text-left group focus:outline-none">
+      <button onclick="resetToPackStage()" class="flex items-center text-left group" aria-label="NYS Design Methods — back to booster packs">
         <div id="header-emblem" class="flex items-center shrink-0"></div>
       </button>
 
@@ -781,7 +789,7 @@
         <div id="carousel-phase-tabs" class="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5"></div>
 
         <div class="text-xs font-semibold text-gray-500 bg-white/90 px-3 py-1.5 rounded-full border border-gray-200/80">
-          <span id="carousel-counter">1 / 8</span>
+          <span id="carousel-counter" aria-live="polite">1 / 8</span>
         </div>
       </div>
 
@@ -816,7 +824,7 @@
   <!-- ============================================================
        INTRO / RULE CARD WELCOME MODAL (Shown on Initial Launch)
        ============================================================ -->
-  <div id="welcome-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/65 backdrop-blur-sm">
+  <div id="welcome-modal" role="dialog" aria-modal="true" aria-label="Rule Card: how to use the deck" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/65 backdrop-blur-sm">
     <div class="relative w-full max-w-2xl bg-white rounded-[24px] shadow-2xl overflow-y-auto card-scroll max-h-[92vh] p-5 sm:p-8 border border-gray-200/80 animate-deal-in">
       <!-- Top Lockup -->
       <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-gray-300">
@@ -866,7 +874,7 @@
   <!-- ============================================================
        STAGE 3: ZOOMED-IN INTERACTIVE METHOD CARD MODAL
        ============================================================ -->
-  <div id="card-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/65 backdrop-blur-sm">
+  <div id="card-modal" role="dialog" aria-modal="true" aria-label="Method card" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/65 backdrop-blur-sm">
     <div class="relative w-full max-w-[540px] flex flex-col items-center max-h-[95vh]">
 
       <!-- Top Modal Action Bar -->
@@ -902,10 +910,10 @@
   <!-- ============================================================
        METHOD RESOURCES INDEX MODAL
        ============================================================ -->
-  <div id="reference-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/65 backdrop-blur-sm">
+  <div id="reference-modal" role="dialog" aria-modal="true" aria-label="Method Resources" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/65 backdrop-blur-sm">
     <div class="relative w-full max-w-4xl flex flex-col max-h-[92vh]">
       <div class="flex items-center justify-end mb-2.5 px-1">
-        <button onclick="closeResourcesModal()" class="p-2 rounded-full bg-white/95 hover:bg-white text-gray-800 shadow transition">
+        <button onclick="closeResourcesModal()" aria-label="Close Method Resources" class="p-2 rounded-full bg-white/95 hover:bg-white text-gray-800 shadow transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -922,12 +930,12 @@
   <aside id="hand-drawer" class="hand-drawer is-collapsed fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-gray-200 shadow-[0_-10px_30px_rgba(15,23,42,0.08)]">
     <!-- Always-Visible Toggle Handle Bar -->
     <div class="hand-dock-header max-w-7xl mx-auto px-3 sm:px-6 h-[58px] flex items-center justify-between gap-2">
-      <button onclick="toggleHandDrawer()" class="flex items-center gap-2 sm:gap-2.5 py-1.5 text-left focus:outline-none group">
+      <button onclick="toggleHandDrawer()" id="hand-toggle-btn" aria-expanded="false" aria-controls="hand-tray" class="flex items-center gap-2 sm:gap-2.5 py-1.5 text-left group">
         <span id="hand-drawer-icon" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gray-900 text-white shadow-sm shrink-0"></span>
         <span class="font-display font-bold text-xs sm:text-sm text-gray-900">My Hand</span>
         <span id="hand-count-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">0</span>
         <span id="hand-toggle-label" class="text-xs font-semibold text-gray-500 group-hover:text-gray-800 ml-0.5 flex items-center gap-1">
-          <span class="hidden xs:inline">Show Hand</span>
+          <span class="hidden sm:inline">Show Hand</span>
           <svg id="hand-chevron" class="w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
         </span>
       </button>
@@ -946,7 +954,7 @@
     </div>
 
     <!-- Expandable Cards Tray -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-5 pt-1">
+    <div id="hand-tray" inert class="max-w-7xl mx-auto px-4 sm:px-6 pb-5 pt-1">
       <div id="hand-cards-container" class="flex items-stretch gap-3 overflow-x-auto py-2 min-h-[146px]">
         <!-- Rendered by JS -->
       </div>
@@ -957,7 +965,7 @@
   <div id="drag-ghost" class="drag-ghost-card hidden"></div>
 
   <!-- Interactive 3.5" x 5" Print Preview Modal (Works even when iframe blocks window.print) -->
-  <div id="print-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/70 backdrop-blur-sm">
+  <div id="print-preview-modal" role="dialog" aria-modal="true" aria-label="Print sheet preview" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/70 backdrop-blur-sm">
     <div class="relative w-full max-w-4xl flex flex-col max-h-[92vh] bg-gray-100 rounded-[24px] shadow-2xl overflow-hidden border border-gray-200">
       <div class="bg-white px-4 sm:px-6 py-3.5 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -984,7 +992,7 @@
   <div id="print-sheet-container"></div>
 
   <!-- Toast Notification Banner -->
-  <div id="toast-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+  <div id="toast-banner" role="status" aria-live="polite" aria-atomic="true" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
     <div id="toast-text" class="px-4 py-2 rounded-full bg-gray-900 text-white text-xs font-bold shadow-xl whitespace-nowrap"></div>
   </div>
 
@@ -1926,6 +1934,10 @@
     };
 
     let carouselAnimFrame = null;
+    // Darker text-safe variants of the phase colours (>= 4.5:1 on white); brand fills/shapes stay unchanged.
+    const PHASE_TEXT_COLORS = { "#2E7BBF": "#256AA6", "#EC6434": "#C2410C", "#009A6E": "#007A58", "#A855C7": "#8E3FB0", "#3B3B82": "#3B3B82" };
+    function phaseTextColor(hex) { return PHASE_TEXT_COLORS[String(hex).toUpperCase()] || hex; }
+
     let audioCtx = null;
     let lastTearCrinkleTime = 0;
     let carouselReveal = 1;   // 0 = cards stacked, 1 = full ring
@@ -2215,11 +2227,53 @@
       document.getElementById("welcome-modal").classList.remove("hd-demo-run");
     }
 
+    // ---- Dialog focus management (focus in, trap Tab, restore on close) ----
+    const MODAL_IDS = ["welcome-modal", "reference-modal", "print-preview-modal", "card-modal"]; // later = on top
+    const modalReturnFocus = {};
+    function getOpenModal() {
+      for (let i = MODAL_IDS.length - 1; i >= 0; i--) {
+        const m = document.getElementById(MODAL_IDS[i]);
+        if (m && !m.classList.contains("hidden")) return m;
+      }
+      return null;
+    }
+    function focusableIn(root) {
+      return Array.from(root.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+        .filter((el) => !el.disabled && el.offsetParent !== null);
+    }
+    function a11yModalOpened(id) {
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      if (document.activeElement && !modal.contains(document.activeElement)) modalReturnFocus[id] = document.activeElement;
+      ["hand-drawer", "main"].forEach((sel) => {
+        const el = sel === "main" ? document.querySelector("main") : document.getElementById(sel);
+        if (el) el.inert = true;
+      });
+      const header = document.querySelector("header");
+      if (header) header.inert = true;
+      const items = focusableIn(modal);
+      (items[0] || modal).focus({ preventScroll: true });
+    }
+    function a11yModalClosed(id) {
+      if (!getOpenModal()) {
+        const main = document.querySelector("main");
+        const header = document.querySelector("header");
+        const drawer = document.getElementById("hand-drawer");
+        if (main) main.inert = false;
+        if (header) header.inert = false;
+        if (drawer) drawer.inert = false;
+      }
+      const prev = modalReturnFocus[id];
+      delete modalReturnFocus[id];
+      if (prev && document.contains(prev) && !prev.closest("[inert]")) prev.focus({ preventScroll: true });
+    }
+
     function openWelcomeModal() {
       const modal = document.getElementById("welcome-modal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
       startHandDemo();
+      a11yModalOpened("welcome-modal");
     }
 
     function closeWelcomeModal() {
@@ -2227,6 +2281,7 @@
       modal.classList.add("hidden");
       modal.classList.remove("flex");
       stopHandDemo();
+      a11yModalClosed("welcome-modal");
     }
 
     document.getElementById("welcome-modal").addEventListener("click", (e) => {
@@ -2300,7 +2355,7 @@
                 <div class="pack-body-tap flex-1 px-6 pt-4 pb-3 flex flex-col justify-between bg-white">
                   <div>
                     <div class="flex items-center justify-between mb-1.5">
-                      <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400">NYS Design Methods</span>
+                      <span class="text-[10px] font-bold uppercase tracking-widest text-gray-500">NYS Design Methods</span>
                       <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
                         ${pack.cards.length} Cards
                       </span>
@@ -2308,7 +2363,7 @@
                     <h2 class="font-display font-extrabold text-3xl tracking-tight leading-none mb-2" style="color: ${pack.color}">
                       ${pack.name.replace(".", "")}<span style="color: ${pack.accentDot}">.</span>
                     </h2>
-                    <p class="text-sm font-medium leading-snug" style="color: ${pack.color}">
+                    <p class="text-sm font-medium leading-snug" style="color: ${phaseTextColor(pack.color)}">
                       ${pack.tagline}
                     </p>
                   </div>
@@ -2321,7 +2376,7 @@
                   <!-- Bottom Mini Emblem -->
                   <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
                     ${getFiveShapeLogoSVG(12)}
-                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Booster Pack</span>
+                    <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Booster Pack</span>
                   </div>
                 </div>
 
@@ -2413,6 +2468,7 @@
     });
 
     packsContainer.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       if (state.isRipping || gesture.mode === "tear-strip") return;
       gesture.mode = "pack-swipe";
       gesture.startX = e.clientX;
@@ -2422,6 +2478,7 @@
       gesture.packLastTime = performance.now();
       gesture.packVelocity = 0;
       if (packAnimFrame) { cancelAnimationFrame(packAnimFrame); packAnimFrame = null; }
+      gesture.packBase = (gesture.packPos != null) ? gesture.packPos : state.selectedPackIndex;
     });
 
     function startTearDrag(e, packIdx) {
@@ -2447,7 +2504,7 @@
         gesture.packVelocity = -(stepDx / getPackSpreadX()) / dt; // pack-index units per ms
         gesture.packLastX = e.clientX;
         gesture.packLastTime = now;
-        applyPackPosition(clampPackPos(state.selectedPackIndex - gesture.packDragOffset / getPackSpreadX()));
+        applyPackPosition(clampPackPos((gesture.packBase != null ? gesture.packBase : state.selectedPackIndex) - gesture.packDragOffset / getPackSpreadX()));
       } else if (gesture.mode === "tear-strip") {
         const idx = gesture.tearPackIdx;
         const packEl = document.getElementById(`foil-pack-${idx}`);
@@ -2716,7 +2773,7 @@
             <div class="flex items-center justify-between gap-1.5 pb-2 border-b border-gray-200/80">
               <div class="flex items-center gap-1.5 shrink-0">
                 ${getPhaseShapeSVG(pack.shape, pack.color, 13, false)}
-                <span class="font-display font-bold text-xs" style="color: ${pack.color}">
+                <span class="font-display font-bold text-xs" style="color: ${phaseTextColor(pack.color)}">
                   ${pack.name.replace(".", "")}<span style="color: ${pack.accentDot}">.</span>
                 </span>
               </div>
@@ -2737,7 +2794,7 @@
 
             <!-- Tagline -->
             <div class="py-2 border-y border-gray-200/80">
-              <p class="text-[11px] sm:text-xs font-semibold leading-snug" style="color: ${pack.color}">
+              <p class="text-[11px] sm:text-xs font-semibold leading-snug" style="color: ${phaseTextColor(pack.color)}">
                 ${card.subtitle}
               </p>
             </div>
@@ -2863,6 +2920,7 @@
 
     carouselScene.addEventListener("pointerdown", (e) => {
       if (state.view !== "carousel") return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       if (carouselAnimFrame) cancelAnimationFrame(carouselAnimFrame);
 
       const slotEl = e.target.closest(".carousel-card-slot");
@@ -2938,7 +2996,11 @@
             openCardModal(clickedIdx);
           } else {
             const step = getCarouselStepDeg();
-            const targetAngle = -clickedIdx * step;
+            const total = DECK_DATA.packs[state.selectedPackIndex].cards.length;
+            const period = total * step;
+            const base = -clickedIdx * step;
+            // choose the equivalent angle nearest the current one (no multi-turn spins)
+            const targetAngle = base + Math.round((state.carouselAngle - base) / period) * period;
             animateCarouselTo(targetAngle);
           }
         }
@@ -2952,6 +3014,17 @@
         finishFloatingCardDrag();
         gesture.mode = null;
       }
+    });
+
+    // A browser-cancelled pointer (e.g. diagonal swipe taking over for scroll) must not leave a gesture stuck
+    window.addEventListener("pointercancel", () => {
+      const mode = gesture.mode;
+      if (mode === "tear-strip") gesture.tearProgress = 0;
+      else if (mode === "drag-to-hand") gesture.isOverHand = false;
+      else if (mode === "carousel-pending") gesture.dragSlotEl = null;
+      else if (mode === "pack-swipe") gesture.packDragOffset = 0;
+      else return;
+      document.body.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
     });
 
     // Mouse wheel support for spinning carousel
@@ -2970,7 +3043,9 @@
       }, 130);
     }, { passive: false });
 
+    let ghostHideTimer = null;
     function startFloatingCardDrag(x, y) {
+      clearTimeout(ghostHideTimer);
       const ghost = document.getElementById("drag-ghost");
       const card = gesture.dragCardObj;
       const pack = gesture.dragCardPackObj;
@@ -2986,11 +3061,11 @@
         <div class="flex items-center justify-between pb-1.5 border-b border-gray-200 mb-2">
           <div class="flex items-center gap-1.5">
             ${getPhaseShapeSVG(pack.shape, pack.color, 12, false)}
-            <span class="font-display font-bold text-[11px]" style="color:${pack.color}">${pack.name}</span>
+            <span class="font-display font-bold text-[11px]" style="color:${phaseTextColor(pack.color)}">${pack.name}</span>
           </div>
           <span class="text-[9px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">+ Hand</span>
         </div>
-        <div class="font-display font-extrabold text-sm leading-tight mb-1" style="color:${pack.color}">${card.title}</div>
+        <div class="font-display font-extrabold text-sm leading-tight mb-1" style="color:${phaseTextColor(pack.color)}">${card.title}</div>
         <div class="text-[10px] text-gray-600 line-clamp-2">${card.subtitle}</div>
       `;
       ghost.style.left = `${x}px`;
@@ -3039,13 +3114,15 @@
         ghost.style.left = `${window.innerWidth / 2}px`;
         ghost.style.top = `${window.innerHeight - 30}px`;
         ghost.classList.add("sucked-in");
-        setTimeout(() => {
+        clearTimeout(ghostHideTimer);
+        ghostHideTimer = setTimeout(() => {
           ghost.classList.add("hidden");
           ghost.classList.remove("sucked-in");
         }, 300);
       } else {
         ghost.classList.add("spring-back");
-        setTimeout(() => {
+        clearTimeout(ghostHideTimer);
+        ghostHideTimer = setTimeout(() => {
           ghost.classList.add("hidden");
           ghost.classList.remove("spring-back");
         }, 320);
@@ -3071,8 +3148,10 @@
 
       renderExpandedCard();
       const modal = document.getElementById("card-modal");
+      const wasOpen = !modal.classList.contains("hidden");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
+      if (!wasOpen) a11yModalOpened("card-modal");
     }
 
     function closeCardModal() {
@@ -3080,6 +3159,7 @@
       modal.classList.add("hidden");
       modal.classList.remove("flex");
       state.modalCardIndex = null;
+      a11yModalClosed("card-modal");
     }
 
     function stepModalCard(dir) {
@@ -3111,7 +3191,7 @@
         <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-gray-300">
           <div class="flex items-center gap-2 shrink-0">
             ${getPhaseShapeSVG(pack.shape, pack.color, 18, false)}
-            <span class="font-display font-bold text-sm sm:text-base" style="color: ${pack.color}">
+            <span class="font-display font-bold text-sm sm:text-base" style="color: ${phaseTextColor(pack.color)}">
               ${pack.name.replace(".", "")}<span style="color: ${pack.accentDot}">.</span>
             </span>
           </div>
@@ -3132,7 +3212,7 @@
 
         <!-- Subtitle -->
         <div class="py-3.5 border-y border-gray-300">
-          <p class="text-sm sm:text-base font-semibold leading-snug" style="color: ${pack.color}">
+          <p class="text-sm sm:text-base font-semibold leading-snug" style="color: ${phaseTextColor(pack.color)}">
             ${card.subtitle}
           </p>
         </div>
@@ -3158,7 +3238,7 @@
           <div class="flex items-center">
             ${getNYSDesignMethodsLockupSVG(15)}
           </div>
-          <span class="text-[11px] font-semibold text-gray-400">
+          <span class="text-[11px] font-semibold text-gray-500">
             ${state.modalCardIndex + 1} of ${pack.cards.length}
           </span>
         </div>
@@ -3181,6 +3261,10 @@
       const chevron = document.getElementById("hand-chevron");
 
       drawer.classList.toggle("is-collapsed", !state.handExpanded);
+      const tray = document.getElementById("hand-tray");
+      if (tray) tray.inert = !state.handExpanded;
+      const toggleBtn = document.getElementById("hand-toggle-btn");
+      if (toggleBtn) toggleBtn.setAttribute("aria-expanded", String(state.handExpanded));
       label.querySelector("span").textContent = state.handExpanded ? "Hide Hand" : "Show Hand";
       chevron.style.transform = state.handExpanded ? "rotate(180deg)" : "rotate(0deg)";
     }
@@ -3189,6 +3273,7 @@
     document.addEventListener("pointerdown", (e) => {
       if (!state.handExpanded) return;
       if (gesture.mode === "drag-to-hand") return;
+      if (e.target.closest && e.target.closest(".carousel-card-slot")) return; // card press may become a drag into the hand
       const drawer = document.getElementById("hand-drawer");
       if (
         drawer &&
@@ -3259,6 +3344,9 @@
       const card = pack.cards[state.activeCardIndex];
       const inHand = state.hand.some((item) => item.cardId === card.id);
 
+      const stateKey = inHand ? "remove" : "add";
+      if (btn.dataset.handState === stateKey) return;
+      btn.dataset.handState = stateKey;
       if (inHand) {
         text.textContent = "Remove From Hand";
         btn.className = "px-5 py-3 rounded-full bg-red-50 text-red-700 border border-red-200 font-display font-bold text-xs sm:text-sm shadow-md hover:bg-red-100 active:scale-95 transition flex items-center gap-1.5";
@@ -3277,6 +3365,19 @@
       if (state.modalCardIndex !== null) renderExpandedCard();
     }
 
+    function moveHandCard(idx, dir) {
+      const to = idx + dir;
+      if (to < 0 || to >= state.hand.length) return;
+      const [moved] = state.hand.splice(idx, 1);
+      state.hand.splice(to, 0, moved);
+      playSound("tick");
+      renderHandDrawer();
+      const sel = `[data-hand-idx="${to}"] button[aria-label^="Move"]`;
+      const btns = document.querySelectorAll(sel);
+      const pick = dir < 0 ? btns[0] : btns[btns.length - 1];
+      if (pick && !pick.disabled) pick.focus(); else if (btns[0]) { const other = Array.from(btns).find((b) => !b.disabled); if (other) other.focus(); }
+    }
+
     function renderHandDrawer() {
       const container = document.getElementById("hand-cards-container");
       const badge = document.getElementById("hand-count-badge");
@@ -3292,7 +3393,7 @@
         container.innerHTML = `
           <div class="w-full rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50/80 flex flex-col items-center justify-center p-5 text-center">
             <p class="text-xs sm:text-sm font-semibold text-gray-600">Your project hand is currently empty</p>
-            <p class="text-[11px] text-gray-400 mt-1">Rip any phase pack and drag cards down here (or tap "+ Add to Hand") to build your custom sequence.</p>
+            <p class="text-[11px] text-gray-500 mt-1">Rip any phase pack and drag cards down here (or tap "+ Add to Hand") to build your custom sequence.</p>
           </div>
         `;
         return;
@@ -3312,7 +3413,7 @@
                 <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full text-white" style="background:${pack.color}">
                   ${idx + 1}. ${pack.name.replace(".", "")}
                 </span>
-                <button onclick="removeCardFromHand('${card.id}')" title="Remove card" class="p-1 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50 transition">
+                <button onclick="removeCardFromHand('${card.id}')" title="Remove card" aria-label="Remove ${card.title.replace(/"/g, "&quot;")} from hand" class="p-1 rounded-full text-gray-500 hover:text-red-600 hover:bg-red-50 transition">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
               </div>
@@ -3321,12 +3422,16 @@
               </button>
             </div>
 
-            <div class="mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-between text-[10px] font-semibold text-gray-400">
+            <div class="mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-between text-[10px] font-semibold text-gray-500">
               <span class="inline-flex items-center gap-1">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/></svg>
                 Drag to reorder
               </span>
-              <button onclick="openCardModal(${cardIndexInPack}, '${pack.id}')" class="font-bold hover:underline" style="color:${pack.color}">Read</button>
+              <span class="inline-flex items-center gap-0.5" onpointerdown="event.stopPropagation()">
+                <button onclick="moveHandCard(${idx}, -1)" ${idx === 0 ? "disabled" : ""} aria-label="Move ${card.title.replace(/"/g, "&quot;")} earlier in hand" class="px-1 py-0.5 rounded text-gray-600 hover:bg-gray-100 disabled:opacity-30">&#9664;</button>
+                <button onclick="moveHandCard(${idx}, 1)" ${idx === state.hand.length - 1 ? "disabled" : ""} aria-label="Move ${card.title.replace(/"/g, "&quot;")} later in hand" class="px-1 py-0.5 rounded text-gray-600 hover:bg-gray-100 disabled:opacity-30">&#9654;</button>
+              </span>
+              <button onclick="openCardModal(${cardIndexInPack}, '${pack.id}')" class="font-bold hover:underline" style="color:${phaseTextColor(pack.color)}">Read</button>
             </div>
           </div>
         `;
@@ -3566,7 +3671,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:6pt;border-bottom:0.75pt solid #D1D5DB;">
                 <div style="display:flex;align-items:center;gap:5pt;">
                   ${getPhaseShapeSVG(pack.shape, pack.color, 13, false)}
-                  <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:10pt;color:${pack.color};">
+                  <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:10pt;color:${phaseTextColor(pack.color)};">
                     ${pack.name.replace(".", "")}<span style="color:${pack.accentDot}">.</span>
                   </span>
                 </div>
@@ -3587,7 +3692,7 @@
 
               <!-- Subtitle -->
               <div style="padding:6pt 0;border-top:0.75pt solid #D1D5DB;border-bottom:0.75pt solid #D1D5DB;">
-                <p style="margin:0;font-size:8.5pt;font-weight:600;line-height:1.25;color:${pack.color};">
+                <p style="margin:0;font-size:8.5pt;font-weight:600;line-height:1.25;color:${phaseTextColor(pack.color)};">
                   ${card.subtitle}
                 </p>
               </div>
@@ -3631,12 +3736,14 @@
       const modal = document.getElementById("print-preview-modal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
+      a11yModalOpened("print-preview-modal");
     }
 
     function closePrintPreviewModal() {
       const modal = document.getElementById("print-preview-modal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
+      a11yModalClosed("print-preview-modal");
     }
 
     function triggerNativePrint() {
@@ -3675,7 +3782,7 @@
     <button onclick="window.print()">Print / Save as PDF</button>
   </div>
   <div class="print-grid">${cardsHTML}</div>
-  <script>window.onload = function() { setTimeout(function() { window.print(); }, 350); };<\/script>
+  <script>window.onload = function() { var go = function() { setTimeout(function() { window.print(); }, 350); }; if (document.fonts && document.fonts.ready) { document.fonts.ready.then(go); } else { go(); } };<\/script>
 </body>
 </html>`;
 
@@ -3685,6 +3792,7 @@
       if (!win) {
         showToast("Allow pop-ups or press Ctrl/Cmd + P to print");
       }
+      setTimeout(() => URL.revokeObjectURL(url), 120000);
     }
 
     document.getElementById("print-preview-modal").addEventListener("click", (e) => {
@@ -3750,6 +3858,7 @@
       const modal = document.getElementById("reference-modal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
+      a11yModalClosed("reference-modal");
     }
 
     document.getElementById("reference-modal").addEventListener("click", (e) => {
@@ -3762,18 +3871,40 @@
      * =========================================================================
      */
     window.addEventListener("keydown", (e) => {
+      const openModal = getOpenModal();
+
       if (e.key === "Escape") {
-        if (state.modalCardIndex !== null) closeCardModal();
-        else if (!document.getElementById("welcome-modal").classList.contains("hidden")) closeWelcomeModal();
+        if (!openModal) return;
+        if (openModal.id === "card-modal") closeCardModal();
+        else if (openModal.id === "welcome-modal") closeWelcomeModal();
+        else if (openModal.id === "print-preview-modal") closePrintPreviewModal();
         else closeResourcesModal();
         return;
       }
 
-      if (state.modalCardIndex !== null) {
-        if (e.key === "ArrowLeft") stepModalCard(-1);
-        if (e.key === "ArrowRight") stepModalCard(1);
+      // Trap Tab inside the open dialog
+      if (e.key === "Tab" && openModal) {
+        const items = focusableIn(openModal);
+        if (items.length === 0) { e.preventDefault(); return; }
+        const first = items[0], last = items[items.length - 1];
+        if (!openModal.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
         return;
       }
+
+      if (openModal) {
+        if (openModal.id === "card-modal" && state.modalCardIndex !== null) {
+          if (e.key === "ArrowLeft") stepModalCard(-1);
+          if (e.key === "ArrowRight") stepModalCard(1);
+        }
+        return;
+      }
+
+      // Don't hijack keys while a control (button, link, field) has focus
+      const t = e.target;
+      const onControl = t && t.closest && t.closest("button, a, input, select, textarea, summary, [role='button']");
+      if (e.key === "Enter" && onControl) return;
 
       if (state.view === "packs") {
         if (e.key === "ArrowLeft") selectPack(state.selectedPackIndex - 1);
@@ -3786,9 +3917,17 @@
       }
     });
 
+    let lastResizeWidth = window.innerWidth;
+    let resizeTimer = null;
     window.addEventListener("resize", () => {
-      if (state.view === "packs") renderPackStage();
-      if (state.view === "carousel") buildCarouselCards();
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        // Mobile address-bar show/hide only changes height; skip rebuilds then, and never mid-gesture
+        if (window.innerWidth === lastResizeWidth || gesture.mode) return;
+        lastResizeWidth = window.innerWidth;
+        if (state.view === "packs") renderPackStage();
+        if (state.view === "carousel") buildCarouselCards();
+      }, 150);
     });
 
     window.onload = function () {
@@ -3798,6 +3937,7 @@
       startHandDemo();
       renderPackStage();
       renderHandDrawer();
+      a11yModalOpened("welcome-modal");
     };
   </script>
 </body>
